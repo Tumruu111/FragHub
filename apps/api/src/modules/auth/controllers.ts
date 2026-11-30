@@ -3,16 +3,22 @@ import { prisma } from '../../lib/prisma';
 import { logger } from '../../lib/logger';
 import { config } from '../../config';
 import { blacklistToken } from '../../lib/tokenBlacklist';
+import { getUserFromRequest } from '../../lib/auth';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { Role } from '../../../generated/prisma/enums';
-import { loginSchema, registerSchema, validate } from '../../lib/validation';
+import {
+  languageSchema,
+  loginSchema,
+  registerSchema,
+  validate,
+} from '../../lib/validation';
 
 export const userRegister = async (req: Request, res: Response) => {
   try {
     const body = validate(registerSchema, req.body);
     if (!body.ok) return res.status(400).json({ message: body.error });
-    const { name, email, password } = body.data;
+    const { name, email, password, lang } = body.data;
 
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing)
@@ -20,7 +26,7 @@ export const userRegister = async (req: Request, res: Response) => {
 
     const hashed = await bcrypt.hash(password, config.auth.bcryptRounds);
     const user = await prisma.user.create({
-      data: { name, email, password: hashed, role: Role.User },
+      data: { name, email, password: hashed, role: Role.User, lang },
     });
 
     logger.info('User registered', { userId: user.id });
@@ -37,7 +43,7 @@ export const userLogin = async (req: Request, res: Response) => {
   try {
     const body = validate(loginSchema, req.body);
     if (!body.ok) return res.status(400).json({ message: body.error });
-    const { email, password } = body.data;
+    const { email, password, lang } = body.data;
 
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) return res.status(401).json({ message: 'Invalid credentials' });
@@ -51,6 +57,11 @@ export const userLogin = async (req: Request, res: Response) => {
       { expiresIn: config.auth.jwtExpiresIn }
     );
 
+    // Sent only when this browser has a language the customer chose. Without
+    // one, the browser takes on the account's language instead.
+    if (lang && lang !== user.lang)
+      await prisma.user.update({ where: { id: user.id }, data: { lang } });
+
     logger.info('User login', { userId: user.id });
     return res.json({
       message: 'Logged in successfully',
@@ -60,10 +71,31 @@ export const userLogin = async (req: Request, res: Response) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        lang: lang ?? user.lang,
       },
     });
   } catch (err) {
     logger.error('userLogin failed', err);
+    return res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+// PUT /api/auth/language
+// Body: { lang }. The language the customer's emails are sent in.
+export const setLanguage = async (req: Request, res: Response) => {
+  const user = await getUserFromRequest(req);
+  if (!user) return res.status(401).json({ message: 'Unauthorized' });
+
+  try {
+    const body = validate(languageSchema, req.body);
+    if (!body.ok) return res.status(400).json({ message: body.error });
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { lang: body.data.lang },
+    });
+    return res.json({ lang: body.data.lang });
+  } catch (err) {
+    logger.error('setLanguage failed', err);
     return res.status(500).json({ message: 'Internal server error' });
   }
 };

@@ -1,6 +1,7 @@
 import { prisma } from '../../lib/prisma';
 import { logger } from '../../lib/logger';
 import { sendEmail } from '../../lib/email';
+import { EMAIL_TEXTS, type EmailTexts } from '../../lib/emailTexts';
 import { config } from '../../config';
 import {
   AFTER_PAYMENT,
@@ -17,12 +18,6 @@ export class PreorderError extends Error {}
 const money = (n: unknown) => `${Number(n).toLocaleString('en-US')}₮`;
 export const shortId = (id: string) => id.slice(0, 8).toUpperCase();
 const ordersUrl = () => `${config.siteUrl}/orders`;
-const dateText = (d: Date) =>
-  d.toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'Asia/Ulaanbaatar',
-  });
 
 const withDetails = (id: string) =>
   prisma.preorder.findUniqueOrThrow({
@@ -31,40 +26,60 @@ const withDetails = (id: string) =>
   });
 type Detailed = Awaited<ReturnType<typeof withDetails>>;
 
-// One email template for every step; `to` is the customer unless given
-const notify = (
+// One email template for every step
+const send = (
   p: Detailed,
+  to: string,
+  lang: 'mn' | 'en',
   message: {
     subject: string;
     heading: string;
     body: string;
-    amount?: unknown;
     action?: string;
   },
-  to = p.user.email
-) =>
-  sendEmail({
+  amount: unknown
+) => {
+  const t = EMAIL_TEXTS[lang];
+  const toCustomer = to === p.user.email;
+  return sendEmail({
     to,
     subject: message.subject,
     template: 'preorder',
     data: {
-      name: p.user.name,
-      orderId: shortId(p.id),
+      lang,
+      greeting: toCustomer ? t.greeting(p.user.name) : null,
+      title: t.orderTitle(shortId(p.id)),
       heading: message.heading,
       body: message.body,
-      amount: message.amount != null ? money(message.amount) : null,
+      amount: money(amount),
       actionUrl: message.action ? ordersUrl() : null,
       actionLabel: message.action,
       items: p.items.map((i) => ({
         title: `${i.title} · ${i.bottleMl}ml`,
         price: money(i.price),
       })),
+      totalLabel: t.total,
       total: money(p.total),
-      phone: p.deliveryPhone,
-      address: p.deliveryAddress,
+      delivery: t.deliverTo(p.deliveryAddress, p.deliveryPhone),
       note: p.deliveryNote,
     },
   }).catch((err) => logger.error('Pre-order email failed', err));
+};
+
+// To the customer, in their language
+const notifyCustomer = (
+  p: Detailed,
+  amount: unknown,
+  message: (t: EmailTexts) => Parameters<typeof send>[3]
+) =>
+  send(p, p.user.email, p.user.lang, message(EMAIL_TEXTS[p.user.lang]), amount);
+
+// To the shop, in English like the admin panel
+const alertShop = (
+  p: Detailed,
+  amount: unknown,
+  message: { subject: string; heading: string; body: string }
+) => send(p, config.email.adminAlert, 'en', message, amount);
 
 // Places a pre-order at today's bottle prices and creates its deposit
 // payment. One listing id per bottle, repeated for quantity.
@@ -161,55 +176,28 @@ export const settlePreorderPayment = async (
     logger.error('Pre-order paid after cancelling — refund needed', {
       paymentId,
     });
-    notify(
-      p,
-      {
-        subject: `⚠ Refund needed — pre-order ${shortId(p.id)}`,
-        heading: 'Paid after cancelling',
-        body: `${p.user.name} (${p.user.email}) paid the ${payment.kind} after this pre-order was cancelled. Refund it in QPay.`,
-        amount: payment.amount,
-      },
-      config.email.adminAlert
-    );
+    alertShop(p, payment.amount, {
+      subject: `⚠ Refund needed — pre-order ${shortId(p.id)}`,
+      heading: 'Paid after cancelling',
+      body: `${p.user.name} (${p.user.email}) paid the ${payment.kind} after this pre-order was cancelled. Refund it in QPay.`,
+    });
     return true;
   }
 
   if (payment.kind === 'deposit') {
-    notify(p, {
-      subject: `We're ordering your bottles — pre-order ${shortId(p.id)}`,
-      heading: 'Deposit received',
-      body: "Thank you! We're ordering your bottles from our supplier now. We'll email you when they arrive in UB, and you'll pay the rest then.",
-      amount: payment.amount,
-      action: 'SEE YOUR ORDER',
+    notifyCustomer(p, payment.amount, (t) => t.depositReceived(shortId(p.id)));
+    alertShop(p, payment.amount, {
+      subject: `New pre-order ${shortId(p.id)} — order from the supplier`,
+      heading: 'Deposit paid',
+      body: `${p.user.name} paid the deposit. Order these bottles, then mark the pre-order arrived in admin.`,
     });
-    notify(
-      p,
-      {
-        subject: `New pre-order ${shortId(p.id)} — order from the supplier`,
-        heading: 'Deposit paid',
-        body: `${p.user.name} paid the deposit. Order these bottles, then mark the pre-order arrived in admin.`,
-        amount: payment.amount,
-      },
-      config.email.adminAlert
-    );
   } else {
-    notify(p, {
-      subject: 'Paid in full — your bottles are on their way',
-      heading: 'Paid in full',
-      body: "Thank you! We'll deliver your bottles to the address below shortly.",
-      amount: payment.amount,
-      action: 'SEE YOUR ORDER',
+    notifyCustomer(p, payment.amount, (t) => t.paidInFull());
+    alertShop(p, payment.amount, {
+      subject: `Pre-order ${shortId(p.id)} paid in full — deliver it`,
+      heading: 'Ready to deliver',
+      body: `${p.user.name} paid the rest. Deliver the bottles, then mark it delivered.`,
     });
-    notify(
-      p,
-      {
-        subject: `Pre-order ${shortId(p.id)} paid in full — deliver it`,
-        heading: 'Ready to deliver',
-        body: `${p.user.name} paid the rest. Deliver the bottles, then mark it delivered.`,
-        amount: payment.amount,
-      },
-      config.email.adminAlert
-    );
   }
   return true;
 };
@@ -240,15 +228,11 @@ export const markArrived = async (preorderId: string) => {
     return preorder;
   });
 
-  notify(await withDetails(p.id), {
-    subject: 'Your bottles have arrived — pay the rest to get them delivered',
-    heading: 'Your bottles are in UB',
-    body: `Pay the rest by ${dateText(
-      balanceDueBy(now)
-    )} (${BALANCE_DAYS} days) and we'll deliver them straight away.`,
-    amount: Number(p.total) - Number(p.deposit),
-    action: 'PAY WITH QPAY',
-  });
+  notifyCustomer(
+    await withDetails(p.id),
+    Number(p.total) - Number(p.deposit),
+    (t) => t.arrived(balanceDueBy(now), BALANCE_DAYS)
+  );
   return p;
 };
 

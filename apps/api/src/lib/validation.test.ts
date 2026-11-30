@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createPreorderSchema,
   deliverySchema,
+  languageSchema,
   listingDetailsSchema,
   loginSchema,
   registerSchema,
@@ -50,6 +51,27 @@ describe('registerSchema', () => {
         password: '12345678',
       }).error
     ).toBeDefined();
+  });
+});
+
+describe('languages', () => {
+  const signIn = { email: 'bat@example.com', password: 'longenough' };
+
+  it('keeps a known language and ignores anything else when signing in', () => {
+    expect(validate(loginSchema, { ...signIn, lang: 'en' }).data?.lang).toBe(
+      'en'
+    );
+    const unknown = validate(loginSchema, { ...signIn, lang: 'fr' });
+    expect(unknown.ok).toBe(true);
+    expect(unknown.data?.lang).toBeUndefined();
+    expect(validate(loginSchema, signIn).data?.lang).toBeUndefined();
+  });
+
+  it('refuses to save an unknown language', () => {
+    expect(validate(languageSchema, { lang: 'mn' }).ok).toBe(true);
+    expect(validate(languageSchema, { lang: 'fr' }).error).toBe(
+      'Unknown language'
+    );
   });
 });
 

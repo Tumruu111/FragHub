@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{lang}}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Your monthly box — VERITAS PARFUMS</title>
+    <title>{{heading}} — VERITAS PARFUMS</title>
     <style>
       * {
         margin: 0;
@@ -36,7 +36,7 @@
       .heading {
         text-align: center;
         font-size: 11px;
-        letter-spacing: 0.35em;
+        letter-spacing: 0.15em;
         color: #c9a84c;
         text-transform: uppercase;
         margin-bottom: 12px;
@@ -61,8 +61,9 @@
       }
       .plan {
         font-size: 11px;
-        letter-spacing: 0.3em;
-        color: #6b6760;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #8c877e;
         text-align: center;
       }
       .btn-wrap {
@@ -76,11 +77,11 @@
         color: #0a0a0a !important;
         text-decoration: none;
         font-size: 12px;
-        letter-spacing: 0.3em;
+        letter-spacing: 0.15em;
       }
       .note {
         font-size: 12px;
-        color: #6b6760;
+        color: #8c877e;
       }
     </style>
   </head>
@@ -89,24 +90,23 @@
       <div class="logo">VERITAS PARFUMS</div>
       <div class="gold-line"></div>
 
-      <p class="heading">Your monthly box</p>
-      <h1>{{month}}, {{name}}</h1>
+      <p class="heading">{{heading}}</p>
+      <h1>{{title}}</h1>
       <p>
-        Two new 5ml decants are waiting for you this month.<br />
-        Pay by the {{lastDay}}th and we'll send your box from the {{shipDay}}th.
+        {{body}}<br />
+        {{deadline}}
       </p>
 
       <p class="amount">{{amount}}₮</p>
-      <p class="plan">{{plan}} PLAN</p>
+      <p class="plan">{{plan}}</p>
 
       <div class="btn-wrap">
-        <a class="btn" href="{{payUrl}}">PAY WITH QPAY</a>
+        <a class="btn" href="{{payUrl}}">{{action}}</a>
       </div>
 
       <p class="note">
-        Skipping this month? Do nothing: no box is sent and nothing is
-        charged.<br />
-        You can cancel any time from your subscription page.
+        {{skip}}<br />
+        {{cancel}}
       </p>
     </div>
   </body>

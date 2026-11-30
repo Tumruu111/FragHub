@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { api } from '../../shared/api';
-import { LanguageSwitch, useT } from '../../shared/i18n';
+import { LanguageSwitch, useLang } from '../../shared/i18n';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';
 
 export const RegisterPage = () => {
   const navigate = useNavigate();
-  const dict = useT();
+  const { t: dict, lang } = useLang();
   const t = dict.auth;
   const [form, setForm] = useState({
     name: '',
@@ -38,6 +38,7 @@ export const RegisterPage = () => {
         name: form.name,
         email: form.email,
         password: form.password,
+        lang,
       });
       navigate('/login');
     } catch (e: any) {

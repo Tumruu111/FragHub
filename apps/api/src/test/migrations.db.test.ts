@@ -112,6 +112,9 @@ describe('decant migration', () => {
     expect(tables).not.toContain('ListingSize');
     expect(tables).not.toContain('Payment');
     expect(tables).toContain('Preorder');
+    // Accounts from before languages start in Mongolian
+    const user = await db.query(`SELECT "lang" FROM "User"`);
+    expect(user.rows).toEqual([{ lang: 'mn' }]);
     // Orders already placed are kept
     expect(await order('order-five')).toEqual({ sizeMl: 5, price: 18000 });
   });

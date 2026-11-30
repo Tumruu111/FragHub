@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react';
 import { Input } from '../../../shared/components/Input';
+import { useT } from '../../../shared/i18n';
 import type { Delivery } from '../../../types/order';
 
 // The last details used, so returning customers don't type them again. Kept
@@ -50,6 +51,8 @@ export const DeliveryForm = ({
   onChange,
   onSubmit,
 }: Props) => {
+  const dict = useT();
+  const t = dict.delivery;
   const set = (field: keyof Delivery) => (v: string) =>
     onChange({ ...value, [field]: v });
 
@@ -60,32 +63,30 @@ export const DeliveryForm = ({
 
   return (
     <form id={id} onSubmit={submit} className="flex flex-col gap-5 pt-4">
-      <p className="drawer-empty-text" style={{ letterSpacing: '0.3em' }}>
-        DELIVERY DETAILS
-      </p>
+      <p className="drawer-empty-text tracking-[0.2em]">{t.title}</p>
       <Input
-        label="PHONE"
+        label={t.phone}
         type="tel"
         inputMode="tel"
         autoComplete="tel"
         placeholder="9911 2233"
         value={value.phone}
-        error={errors.phone}
+        error={dict.error(errors.phone ?? '')}
         onChange={(e) => set('phone')(e.target.value)}
       />
       <div className="flex flex-col gap-1.5">
         <label
           htmlFor={`${id}-address`}
-          className="text-xs tracking-[0.2em]"
+          className="text-xs uppercase tracking-[0.2em]"
           style={{ color: 'var(--text-muted)' }}
         >
-          ADDRESS
+          {t.address}
         </label>
         <textarea
           id={`${id}-address`}
           rows={3}
           autoComplete="street-address"
-          placeholder="District, khoroo, building, entrance, apartment"
+          placeholder={t.addressHint}
           value={value.address}
           onChange={(e) => set('address')(e.target.value)}
           className="w-full px-4 py-3 text-sm outline-none resize-none"
@@ -97,13 +98,13 @@ export const DeliveryForm = ({
         />
         {errors.address && (
           <p className="text-xs" style={{ color: '#f87171' }}>
-            {errors.address}
+            {dict.error(errors.address)}
           </p>
         )}
       </div>
       <Input
-        label="NOTE (OPTIONAL)"
-        placeholder="Door code, best time to call…"
+        label={t.note}
+        placeholder={t.noteHint}
         maxLength={300}
         value={value.note ?? ''}
         onChange={(e) => set('note')(e.target.value)}

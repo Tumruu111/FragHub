@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import type { Listing } from '../../../types/listing';
+import { useT } from '../../../shared/i18n';
 import { useCart } from '../hooks/useCart';
 
 type ProductCardProps = {
@@ -10,6 +11,7 @@ type ProductCardProps = {
 export const ProductCard: FC<ProductCardProps> = ({ listing, onClick }) => {
   const { title, picture, vibe: vibes, bottleMl, bottlePrice } = listing;
   const { addItem, roomLeft } = useCart();
+  const t = useT().product;
 
   return (
     <div className="pcard" onClick={onClick}>
@@ -44,7 +46,7 @@ export const ProductCard: FC<ProductCardProps> = ({ listing, onClick }) => {
                   strokeLinecap="round"
                 />
               </svg>
-              PRE-ORDER
+              {t.preorder}
             </button>
           </div>
         )}
@@ -52,7 +54,9 @@ export const ProductCard: FC<ProductCardProps> = ({ listing, onClick }) => {
 
       <div className="pcard-info">
         <h3 className="pcard-title">{title}</h3>
-        <p className="pcard-size">{bottleMl}ml · full bottle</p>
+        <p className="pcard-size">
+          {bottleMl}ml · {t.fullBottle}
+        </p>
 
         {vibes?.length > 0 && (
           <div className="pcard-vibes">
@@ -68,7 +72,7 @@ export const ProductCard: FC<ProductCardProps> = ({ listing, onClick }) => {
           <span className="pcard-price">
             {(bottlePrice ?? 0).toLocaleString()}₮
           </span>
-          <span className="pcard-avail">Pay 50% now</span>
+          <span className="pcard-avail">{t.halfNow}</span>
         </div>
       </div>
     </div>

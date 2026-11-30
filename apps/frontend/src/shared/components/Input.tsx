@@ -14,7 +14,7 @@ export const Input: FC<InputProps> = ({
   <div className="flex flex-col gap-1.5">
     {label && (
       <label
-        className="text-xs tracking-[0.2em]"
+        className="text-xs uppercase tracking-[0.2em]"
         style={{ color: 'var(--text-muted)' }}
       >
         {label}

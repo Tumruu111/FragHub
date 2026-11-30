@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useListing } from '../hooks/useListings';
 import { useCart } from '../hooks/useCart';
+import { useT } from '../../../shared/i18n';
 import { Layout } from '../../../shared/components/Layout';
 import { Button } from '../../../shared/components/Button';
 import { QuantityStepper } from '../../../shared/components/QuantityStepper';
@@ -10,6 +11,7 @@ import { splitPayment } from '../../../types/listing';
 export const ProductPage = () => {
   const { id = '' } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const t = useT().product;
   const { data: listing, isLoading, isError } = useListing(id);
   const { items, addItem, roomLeft } = useCart();
   const [quantity, setQuantity] = useState(1);
@@ -48,10 +50,10 @@ export const ProductPage = () => {
             className="font-display text-2xl mb-6"
             style={{ color: 'var(--text-muted)' }}
           >
-            Fragrance not found
+            {t.notFound}
           </p>
           <Button variant="outline" onClick={() => navigate('/')}>
-            ← Back to Collection
+            {t.backToCollection}
           </Button>
         </div>
       </Layout>
@@ -85,7 +87,7 @@ export const ProductPage = () => {
           <div>
             <button
               onClick={() => navigate('/')}
-              className="text-xs tracking-widest mb-6 block transition-colors"
+              className="text-xs uppercase tracking-widest mb-6 block transition-colors"
               style={{ color: 'var(--text-dim)' }}
               onMouseEnter={(e) =>
                 (e.currentTarget.style.color = 'var(--gold)')
@@ -94,7 +96,7 @@ export const ProductPage = () => {
                 (e.currentTarget.style.color = 'var(--text-dim)')
               }
             >
-              ← COLLECTION
+              {t.collection}
             </button>
 
             <h1
@@ -104,10 +106,10 @@ export const ProductPage = () => {
               {listing.title}
             </h1>
             <p
-              className="mt-2 text-xs tracking-[0.4em]"
+              className="mt-2 text-xs uppercase tracking-[0.4em]"
               style={{ color: 'var(--text-muted)' }}
             >
-              {listing.bottleMl}ML · FULL BOTTLE
+              {listing.bottleMl}ml · {t.fullBottle}
             </p>
           </div>
 
@@ -115,10 +117,10 @@ export const ProductPage = () => {
 
           <div>
             <p
-              className="text-xs tracking-[0.3em] mb-1"
+              className="text-xs uppercase tracking-[0.3em] mb-1"
               style={{ color: 'var(--text-dim)' }}
             >
-              PRICE
+              {t.price}
             </p>
             <p
               className="font-display text-4xl"
@@ -127,24 +129,23 @@ export const ProductPage = () => {
               {(price ?? 0).toLocaleString()}₮
             </p>
             <p className="text-xs mt-2" style={{ color: 'var(--text-muted)' }}>
-              Pay {deposit.toLocaleString()}₮ (50%) now and the rest when it
-              arrives in UB.
+              {t.payNow(deposit.toLocaleString())}
             </p>
           </div>
 
           {listing.vibe?.length > 0 && (
             <div>
               <p
-                className="text-xs tracking-[0.3em] mb-3"
+                className="text-xs uppercase tracking-[0.3em] mb-3"
                 style={{ color: 'var(--text-dim)' }}
               >
-                FRAGRANCE NOTES
+                {t.notes}
               </p>
               <div className="flex flex-wrap gap-2">
                 {listing.vibe.map((note) => (
                   <span
                     key={note}
-                    className="px-3 py-1 text-xs tracking-widest"
+                    className="px-3 py-1 text-xs uppercase tracking-widest"
                     style={{
                       color: 'var(--gold)',
                       background: 'rgba(201,168,76,0.06)',
@@ -159,25 +160,25 @@ export const ProductPage = () => {
           )}
 
           <p
-            className="text-xs tracking-widest"
+            className="text-xs uppercase tracking-widest"
             style={{ color: 'var(--text-dim)' }}
           >
-            IMPORTED TO ORDER · USUALLY 1–2 WEEKS
+            {t.importTime}
           </p>
 
           {/* Buying goes through the cart → QPay checkout, never directly. */}
           {price == null ? (
             <Button disabled className="w-full" size="lg">
-              NOT AVAILABLE TO ORDER
+              {t.unavailable}
             </Button>
           ) : (
             <div className="space-y-3">
               {inCartCount > 0 && (
                 <p
-                  className="text-xs tracking-widest"
+                  className="text-xs uppercase tracking-widest"
                   style={{ color: 'var(--text-dim)' }}
                 >
-                  {inCartCount} OF THIS BOTTLE ALREADY IN YOUR CART
+                  {t.inCart(inCartCount)}
                 </p>
               )}
               <div className="flex gap-3">
@@ -195,7 +196,7 @@ export const ProductPage = () => {
                   className="flex-1"
                   size="lg"
                 >
-                  PRE-ORDER
+                  {t.preorder}
                 </Button>
               </div>
             </div>

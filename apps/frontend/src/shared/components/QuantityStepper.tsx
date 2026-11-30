@@ -1,5 +1,6 @@
 import { Minus, Plus } from 'lucide-react';
 import type { CSSProperties } from 'react';
+import { useT } from '../i18n';
 
 interface QuantityStepperProps {
   value: number;
@@ -16,6 +17,7 @@ export const QuantityStepper = ({
   onChange,
   size = 'md',
 }: QuantityStepperProps) => {
+  const t = useT().cart;
   const box = size === 'sm' ? '1.75rem' : '2.5rem';
   const button = (disabled: boolean): CSSProperties => ({
     width: box,
@@ -32,7 +34,7 @@ export const QuantityStepper = ({
   return (
     <div
       role="group"
-      aria-label="Quantity"
+      aria-label={t.quantity}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
@@ -42,7 +44,7 @@ export const QuantityStepper = ({
     >
       <button
         type="button"
-        aria-label="Decrease quantity"
+        aria-label={t.decrease}
         onClick={() => onChange(value - 1)}
         disabled={value <= min}
         style={button(value <= min)}
@@ -62,7 +64,7 @@ export const QuantityStepper = ({
       </span>
       <button
         type="button"
-        aria-label="Increase quantity"
+        aria-label={t.increase}
         onClick={() => onChange(value + 1)}
         disabled={value >= max}
         style={button(value >= max)}

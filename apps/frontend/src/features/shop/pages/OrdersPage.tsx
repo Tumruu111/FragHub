@@ -1,24 +1,13 @@
 import type { FC } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useT } from '../../../shared/i18n';
 import { Layout } from '../../../shared/components/Layout';
 import { Badge } from '../../../shared/components/Badge';
 import { Button } from '../../../shared/components/Button';
 import { PaymentModal } from '../components/PaymentModal';
 import { usePayment } from '../hooks/usePayment';
 import { useCancelMyPreorder, useMyPreorders } from '../hooks/usePreorders';
-import {
-  PREORDER_STATUS_NAMES,
-  PREORDER_STEPS,
-  shortId,
-  type Preorder,
-} from '../../../types/order';
-
-const dateText = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
+import { PREORDER_STEPS, shortId, type Preorder } from '../../../types/order';
 
 const statusVariant = (p: Preorder) =>
   p.status === 'delivered'
@@ -29,14 +18,15 @@ const statusVariant = (p: Preorder) =>
 
 // Deposit → Ordered → In UB → Paid → Delivered, with the steps done so far lit
 const Steps: FC<{ preorder: Preorder }> = ({ preorder }) => {
-  const reached = PREORDER_STEPS.findIndex((s) => s.status === preorder.status);
+  const t = useT().orders;
+  const reached = PREORDER_STEPS.indexOf(preorder.status);
   return (
-    <ol className="flex gap-1" aria-label="Pre-order progress">
+    <ol className="flex gap-1" aria-label={t.progress}>
       {PREORDER_STEPS.map((s, i) => {
         const done = i <= reached;
         return (
           <li
-            key={s.status}
+            key={s}
             className="flex-1 text-center"
             aria-current={i === reached ? 'step' : undefined}
           >
@@ -48,7 +38,7 @@ const Steps: FC<{ preorder: Preorder }> = ({ preorder }) => {
               className="text-xs"
               style={{ color: done ? 'var(--gold)' : 'var(--text-dim)' }}
             >
-              {s.label}
+              {t.steps[s]}
             </span>
           </li>
         );
@@ -63,6 +53,8 @@ const PreorderCard: FC<{
   paying: boolean;
 }> = ({ preorder: p, onPay, paying }) => {
   const cancel = useCancelMyPreorder();
+  const dict = useT();
+  const t = dict.orders;
   const open = p.status !== 'delivered' && p.status !== 'cancelled';
 
   return (
@@ -76,7 +68,7 @@ const PreorderCard: FC<{
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <p className="text-xs" style={{ color: 'var(--text-dim)' }}>
-            Pre-order #{shortId(p.id)}, placed {dateText(p.createdAt)}
+            {t.placed(shortId(p.id), dict.date(p.createdAt))}
           </p>
           <p
             className="font-display text-2xl mt-1"
@@ -86,10 +78,7 @@ const PreorderCard: FC<{
           </p>
         </div>
         <Badge
-          label={(p.overdue
-            ? 'Overdue — pay the rest'
-            : PREORDER_STATUS_NAMES[p.status]
-          ).toUpperCase()}
+          label={p.overdue ? t.overdue : t.status[p.status]}
           variant={statusVariant(p)}
         />
       </div>
@@ -113,7 +102,7 @@ const PreorderCard: FC<{
                 className="block text-xs"
                 style={{ color: 'var(--text-dim)' }}
               >
-                {item.bottleMl}ml full bottle
+                {item.bottleMl}ml {dict.product.fullBottle}
               </span>
             </span>
             <span className="text-sm" style={{ color: 'var(--text-muted)' }}>
@@ -130,14 +119,8 @@ const PreorderCard: FC<{
           color: 'var(--text-muted)',
         }}
       >
-        <span>
-          Deposit (50%): {p.deposit.toLocaleString()}₮
-          {p.depositPaidAt ? ', paid' : ', not paid yet'}
-        </span>
-        <span>
-          The rest: {p.balance.toLocaleString()}₮
-          {p.paidAt ? ', paid' : ', due on arrival'}
-        </span>
+        <span>{t.deposit(p.deposit.toLocaleString(), !!p.depositPaidAt)}</span>
+        <span>{t.rest(p.balance.toLocaleString(), !!p.paidAt)}</span>
       </div>
 
       {p.due && (
@@ -147,10 +130,8 @@ const PreorderCard: FC<{
         >
           <p className="text-sm" style={{ color: 'var(--text)' }}>
             {p.due.kind === 'deposit'
-              ? 'Pay the 50% deposit and we’ll order your bottles.'
-              : `Your bottles are in UB. Pay the rest${
-                  p.balanceDueBy ? ` by ${dateText(p.balanceDueBy)}` : ''
-                } and we’ll deliver them.`}
+              ? t.depositDue
+              : t.balanceDue(p.balanceDueBy && dict.date(p.balanceDueBy))}
           </p>
           <div className="flex gap-3 flex-wrap">
             <Button
@@ -158,7 +139,7 @@ const PreorderCard: FC<{
               disabled={paying}
               onClick={() => onPay(p.due!.id)}
             >
-              PAY {p.due.amount.toLocaleString()}₮ WITH QPAY
+              {dict.payment.pay(p.due.amount.toLocaleString())}
             </Button>
             {p.status === 'awaiting_deposit' && (
               <Button
@@ -167,7 +148,7 @@ const PreorderCard: FC<{
                 loading={cancel.isPending}
                 onClick={() => cancel.mutate(p.id)}
               >
-                CANCEL
+                {t.cancel}
               </Button>
             )}
           </div>
@@ -176,7 +157,7 @@ const PreorderCard: FC<{
 
       {open && (
         <p className="text-xs" style={{ color: 'var(--text-dim)' }}>
-          Delivering to {p.delivery.address} · {p.delivery.phone}
+          {dict.delivery.to(p.delivery.address, p.delivery.phone)}
         </p>
       )}
     </div>
@@ -184,6 +165,7 @@ const PreorderCard: FC<{
 };
 
 export const OrdersPage = () => {
+  const t = useT().orders;
   const { data: preorders, isLoading } = useMyPreorders();
   const { status, payment, error, payPreorder, reset } = usePayment();
   const qc = useQueryClient();
@@ -212,20 +194,19 @@ export const OrdersPage = () => {
       <div className="mx-auto max-w-2xl px-6 py-16 space-y-10">
         <div>
           <p
-            className="text-xs tracking-[0.4em] mb-2"
+            className="text-xs uppercase tracking-[0.4em] mb-2"
             style={{ color: 'var(--gold)' }}
           >
-            YOUR
+            {t.your}
           </p>
           <h1
             className="font-display text-4xl"
             style={{ color: 'var(--text)' }}
           >
-            Orders
+            {t.title}
           </h1>
           <p className="text-xs mt-2" style={{ color: 'var(--text-dim)' }}>
-            Full bottles you pre-ordered. Your subscription boxes are on your
-            subscription page.
+            {t.intro}
           </p>
         </div>
 
@@ -247,13 +228,13 @@ export const OrdersPage = () => {
               className="font-display text-2xl mb-2"
               style={{ color: 'var(--text-muted)' }}
             >
-              No orders yet
+              {t.empty}
             </p>
             <p
               className="text-xs tracking-widest"
               style={{ color: 'var(--text-dim)' }}
             >
-              Pre-order a full bottle from the collection.
+              {t.emptyHint}
             </p>
           </div>
         )}
@@ -261,10 +242,10 @@ export const OrdersPage = () => {
         {active.length > 0 && (
           <section className="space-y-3">
             <p
-              className="text-xs tracking-[0.4em]"
+              className="text-xs uppercase tracking-[0.4em]"
               style={{ color: 'var(--gold)' }}
             >
-              IN PROGRESS
+              {t.inProgress}
             </p>
             {active.map((p) => (
               <PreorderCard
@@ -275,14 +256,14 @@ export const OrdersPage = () => {
               />
             ))}
             <p className="text-xs" style={{ color: 'var(--text-dim)' }}>
-              Need to change or cancel a paid pre-order? Contact us at{' '}
+              {t.contactBefore}{' '}
               <a
                 href="mailto:parfumsveritas@gmail.com"
                 style={{ color: 'var(--gold)' }}
               >
                 parfumsveritas@gmail.com
               </a>{' '}
-              or{' '}
+              {t.contactOr}{' '}
               <a href="tel:+97699028893" style={{ color: 'var(--gold)' }}>
                 9902 8893
               </a>
@@ -294,10 +275,10 @@ export const OrdersPage = () => {
         {past.length > 0 && (
           <section className="space-y-3">
             <p
-              className="text-xs tracking-[0.4em]"
+              className="text-xs uppercase tracking-[0.4em]"
               style={{ color: 'var(--text-dim)' }}
             >
-              HISTORY
+              {t.history}
             </p>
             {past.map((p) => (
               <PreorderCard

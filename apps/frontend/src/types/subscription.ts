@@ -49,11 +49,14 @@ export interface Subscription {
   cancelledAt: string | null;
 }
 
+// Plan names are the same in both languages
 export const PLAN_NAMES: Record<SubscriptionPlan, string> = {
   base: 'Base',
   premium: 'Premium',
 };
 
+// These and monthName are for the admin panel; customers see theirs from
+// shared/i18n
 export const TIER_NAMES: Record<ListingTier, string> = {
   arabian: 'Arabian',
   designer: 'Designer',

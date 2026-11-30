@@ -3,6 +3,7 @@ import { X, ShoppingBag, Trash2 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { usePayment } from '../hooks/usePayment';
 import { PaymentModal } from './PaymentModal';
+import { useT } from '../../../shared/i18n';
 import { useNavigate } from 'react-router-dom';
 import { isAuthenticated } from '../../../shared/auth/token';
 import { useQueryClient } from '@tanstack/react-query';
@@ -30,6 +31,7 @@ export const CartDrawer = () => {
   } = useCart();
   const { status, payment, error, saved, placePreorder, reset } = usePayment();
   const navigate = useNavigate();
+  const { cart: t, product, payment: pay } = useT();
   const qc = useQueryClient();
   // Checkout is two steps: the cart, then where to deliver it
   const [step, setStep] = useState<'cart' | 'delivery'>('cart');
@@ -97,13 +99,13 @@ export const CartDrawer = () => {
         <div className="drawer-header">
           <div className="drawer-title-row">
             <ShoppingBag size={15} color="var(--gold)" strokeWidth={1.5} />
-            <span className="drawer-title">YOUR PRE-ORDER</span>
+            <span className="drawer-title">{t.title}</span>
             {itemCount > 0 && <span className="drawer-count">{itemCount}</span>}
           </div>
           <button
             className="drawer-close"
             onClick={closeCart}
-            aria-label="Close cart"
+            aria-label={t.close}
           >
             <X size={18} />
           </button>
@@ -125,9 +127,9 @@ export const CartDrawer = () => {
                 strokeWidth={0.8}
                 className="drawer-empty-icon"
               />
-              <p className="drawer-empty-text">YOUR CART IS EMPTY</p>
+              <p className="drawer-empty-text">{t.empty}</p>
               <button className="drawer-empty-btn" onClick={closeCart}>
-                CONTINUE SHOPPING
+                {t.continue}
               </button>
             </div>
           ) : (
@@ -147,7 +149,7 @@ export const CartDrawer = () => {
                 <div className="drawer-item-info">
                   <p className="drawer-item-title">{listing.title}</p>
                   <p className="drawer-item-size">
-                    {listing.bottleMl}ml full bottle
+                    {listing.bottleMl}ml {product.fullBottle}
                   </p>
                   <QuantityStepper
                     size="sm"
@@ -162,7 +164,7 @@ export const CartDrawer = () => {
                 <button
                   className="drawer-item-remove"
                   onClick={() => removeItem(listing.id)}
-                  aria-label={`Remove ${listing.title}`}
+                  aria-label={t.remove(listing.title)}
                 >
                   <Trash2 size={14} />
                 </button>
@@ -174,29 +176,24 @@ export const CartDrawer = () => {
         {items.length > 0 && (
           <div className="drawer-footer">
             <div className="drawer-total-row">
-              <span className="drawer-total-label">TOTAL</span>
+              <span className="drawer-total-label">{t.total}</span>
               <span className="drawer-total-value">
                 {total.toLocaleString()}₮
               </span>
             </div>
             <div className="drawer-total-row">
-              <span className="drawer-total-label">PAY NOW (50%)</span>
+              <span className="drawer-total-label">{t.payNow}</span>
               <span className="drawer-total-value">
                 {deposit.toLocaleString()}₮
               </span>
             </div>
             <div className="drawer-total-row">
-              <span className="drawer-total-label">WHEN IT ARRIVES IN UB</span>
+              <span className="drawer-total-label">{t.onArrival}</span>
               <span className="drawer-total-label">
                 {balance.toLocaleString()}₮
               </span>
             </div>
-            <p className="drawer-note">
-              We import every bottle to order, usually in 1–2 weeks. Once it
-              lands in UB you pay the rest within 7 days and we deliver. The
-              deposit can&apos;t be refunded once we&apos;ve ordered, unless we
-              can&apos;t get the bottle.
-            </p>
+            <p className="drawer-note">{t.terms}</p>
 
             {/* The keys stop React reusing the CHECKOUT button as the submit
                 button mid-click, which would submit the empty form at once */}
@@ -208,7 +205,7 @@ export const CartDrawer = () => {
                   className="drawer-checkout-btn"
                   onClick={goToDelivery}
                 >
-                  CHECKOUT
+                  {t.checkout}
                 </button>
                 <button
                   key="history"
@@ -219,7 +216,7 @@ export const CartDrawer = () => {
                     navigate('/orders');
                   }}
                 >
-                  View your orders
+                  {t.viewOrders}
                 </button>
               </>
             ) : (
@@ -231,7 +228,7 @@ export const CartDrawer = () => {
                   className="drawer-checkout-btn"
                   disabled={busy}
                 >
-                  PAY {deposit.toLocaleString()}₮ WITH QPAY
+                  {pay.pay(deposit.toLocaleString())}
                 </button>
                 <button
                   key="back"
@@ -240,7 +237,7 @@ export const CartDrawer = () => {
                   onClick={() => setStep('cart')}
                   disabled={busy}
                 >
-                  Back to cart
+                  {t.back}
                 </button>
               </>
             )}

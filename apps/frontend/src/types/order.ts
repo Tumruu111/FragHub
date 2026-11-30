@@ -70,15 +70,16 @@ export interface Preorder {
   cancelledAt: string | null;
 }
 
-// What each step means to the customer, in order
-export const PREORDER_STEPS: { status: PreorderStatus; label: string }[] = [
-  { status: 'awaiting_deposit', label: 'Deposit' },
-  { status: 'ordering', label: 'Ordered' },
-  { status: 'arrived', label: 'In UB' },
-  { status: 'paid', label: 'Paid' },
-  { status: 'delivered', label: 'Delivered' },
+// The steps a customer sees, in order
+export const PREORDER_STEPS: PreorderStatus[] = [
+  'awaiting_deposit',
+  'ordering',
+  'arrived',
+  'paid',
+  'delivered',
 ];
 
+// For the admin panel; customers see theirs from shared/i18n
 export const PREORDER_STATUS_NAMES: Record<PreorderStatus, string> = {
   awaiting_deposit: 'Deposit not paid',
   ordering: 'Ordering from supplier',

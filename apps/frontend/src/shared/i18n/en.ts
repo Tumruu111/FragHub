@@ -22,7 +22,6 @@ export const en = {
     }),
 
   layout: {
-    announce: 'Free shipping!',
     collection: 'Collection',
     orders: 'Orders',
     subscription: 'Subscription',

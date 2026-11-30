@@ -89,7 +89,6 @@ export const mn: Dict = {
   month,
 
   layout: {
-    announce: 'Хүргэлт үнэгүй!',
     collection: 'Цуглуулга',
     orders: 'Захиалга',
     subscription: 'Сарын хайрцаг',

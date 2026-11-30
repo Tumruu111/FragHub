@@ -882,18 +882,6 @@ label {
   }
 }
 
-.announce-bar {
-  text-align: center;
-  padding: 9px 1rem;
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 400;
-  letter-spacing: 0.2em;
-  color: var(--gold);
-  background: rgba(201, 168, 76, 0.04);
-  border-bottom: 1px solid var(--gold-border);
-}
-
 .site-header {
   position: sticky;
   top: 0;
@@ -1780,7 +1768,6 @@ label {
 }
 
 /* Texts are stored once in sentence case; these labels show in capitals */
-.announce-bar,
 .eyebrow-text,
 .section-label,
 .item-count-label,
@@ -1802,7 +1789,6 @@ label {
 /* Mongolian words run long; wide letter-spacing breaks them up */
 html[lang='mn'] [class*='tracking-[0.'],
 html[lang='mn'] .tracking-widest,
-html[lang='mn'] .announce-bar,
 html[lang='mn'] .eyebrow-text,
 html[lang='mn'] .section-label,
 html[lang='mn'] .nav-link,

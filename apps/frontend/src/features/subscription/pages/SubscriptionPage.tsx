@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
+import { useT, type Dict } from '../../../shared/i18n';
 import { Layout } from '../../../shared/components/Layout';
 import { Badge } from '../../../shared/components/Badge';
 import { Button } from '../../../shared/components/Button';
@@ -23,10 +24,7 @@ import {
 } from '../hooks/useSubscription';
 import type { Delivery } from '../../../types/order';
 import {
-  FOR_NAMES,
   PLAN_NAMES,
-  TIER_NAMES,
-  monthName,
   type BoxItem,
   type SubscriberFor,
   type Subscription,
@@ -40,7 +38,7 @@ const errorMessage = (e: unknown) =>
 const Heading = ({ eyebrow, title }: { eyebrow: string; title: string }) => (
   <div>
     <p
-      className="text-xs tracking-[0.4em] mb-2"
+      className="text-xs uppercase tracking-[0.4em] mb-2"
       style={{ color: 'var(--gold)' }}
     >
       {eyebrow}
@@ -89,6 +87,8 @@ type Pay = ReturnType<typeof usePayment>['payInvoice'];
 // Choosing a plan, who it's for and where to send it, then paying month one
 const SignUp = ({ pay }: { pay: Pay }) => {
   const navigate = useNavigate();
+  const dict = useT();
+  const t = dict.subscription;
   const qc = useQueryClient();
   const { data: plans = [] } = useSubscriptionPlans();
   const subscribe = useSubscribe();
@@ -123,18 +123,17 @@ const SignUp = ({ pay }: { pay: Pay }) => {
 
   return (
     <div className="space-y-8">
-      <Heading eyebrow="MONTHLY" title="The Decant Box" />
+      <Heading eyebrow={t.monthly} title={t.boxTitle} />
       <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-        Two new 5ml decants every month, chosen for you. Never the same scent
-        twice. Pay each month with QPay; skip a month by simply not paying.
+        {t.intro}
       </p>
 
       <section className="space-y-3">
         <p
-          className="text-xs tracking-[0.3em]"
+          className="text-xs uppercase tracking-[0.3em]"
           style={{ color: 'var(--text-dim)' }}
         >
-          PLAN
+          {t.plan}
         </p>
         <div className="flex flex-col sm:flex-row gap-3" role="radiogroup">
           {plans.map((p) => (
@@ -143,26 +142,26 @@ const SignUp = ({ pay }: { pay: Pay }) => {
               selected={plan === p.plan}
               onClick={() => setPlan(p.plan)}
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3 flex-wrap">
                 <span
                   className="font-display text-xl"
                   style={{ color: 'var(--text)' }}
                 >
                   {PLAN_NAMES[p.plan]}
                 </span>
-                {!p.open && <Badge label="WAITLIST" variant="gold" />}
+                {!p.open && <Badge label={t.waitlist} variant="gold" />}
               </div>
               <p
                 className="text-xs mt-1"
                 style={{ color: 'var(--text-muted)' }}
               >
-                {p.tiers.map((t) => `1 ${TIER_NAMES[t]}`).join(' + ')}
+                {p.tiers.map((tier) => `1 ${t.tiers[tier]}`).join(' + ')}
               </p>
               <p
                 className="font-display text-lg mt-2"
                 style={{ color: 'var(--gold)' }}
               >
-                {p.price.toLocaleString()}₮ / month
+                {t.perMonth(p.price.toLocaleString())}
               </p>
             </Choice>
           ))}
@@ -171,10 +170,10 @@ const SignUp = ({ pay }: { pay: Pay }) => {
 
       <section className="space-y-3">
         <p
-          className="text-xs tracking-[0.3em]"
+          className="text-xs uppercase tracking-[0.3em]"
           style={{ color: 'var(--text-dim)' }}
         >
-          WHO IS IT FOR?
+          {t.who}
         </p>
         <div className="flex gap-3" role="radiogroup">
           {(['him', 'her'] as SubscriberFor[]).map((f) => (
@@ -184,7 +183,7 @@ const SignUp = ({ pay }: { pay: Pay }) => {
               onClick={() => setForWhom(f)}
             >
               <span className="text-sm" style={{ color: 'var(--text)' }}>
-                {FOR_NAMES[f]}
+                {t.forWhom[f]}
               </span>
             </Choice>
           ))}
@@ -201,7 +200,7 @@ const SignUp = ({ pay }: { pay: Pay }) => {
 
       {error && (
         <p className="text-xs" style={{ color: '#f87171' }}>
-          {error}
+          {dict.error(error)}
         </p>
       )}
 
@@ -212,24 +211,22 @@ const SignUp = ({ pay }: { pay: Pay }) => {
         loading={subscribe.isPending}
       >
         {chosen?.open === false
-          ? `JOIN THE ${PLAN_NAMES[plan].toUpperCase()} WAITLIST`
-          : `SUBSCRIBE — PAY ${
-              chosen?.price.toLocaleString() ?? ''
-            }₮ WITH QPAY`}
+          ? t.joinWaitlist(PLAN_NAMES[plan])
+          : t.subscribe(chosen?.price.toLocaleString() ?? '')}
       </Button>
     </div>
   );
 };
 
-const statusBadge = (s: Subscription) =>
+const statusBadge = (s: Subscription, t: Dict['subscription']) =>
   s.status === 'active' ? (
-    <Badge label="ACTIVE" variant="success" />
+    <Badge label={t.active} variant="success" />
   ) : s.status === 'pending' ? (
-    <Badge label="AWAITING FIRST PAYMENT" variant="warning" />
+    <Badge label={t.pending} variant="warning" />
   ) : s.status === 'waitlist' ? (
-    <Badge label="ON THE WAITLIST" variant="gold" />
+    <Badge label={t.onWaitlist} variant="gold" />
   ) : (
-    <Badge label="CANCELLED" variant="danger" />
+    <Badge label={t.cancelled} variant="danger" />
   );
 
 // A subscriber's plan, what's due, their boxes and cancelling
@@ -242,13 +239,15 @@ const Overview = ({
 }) => {
   const qc = useQueryClient();
   const cancel = useCancelSubscription();
+  const dict = useT();
+  const t = dict.subscription;
   const [confirming, setConfirming] = useState(false);
   const due = s.invoices.find((i) => !i.paid && i.canPay);
   const refresh = () => qc.invalidateQueries({ queryKey: ['subscription'] });
 
   return (
     <div className="space-y-6">
-      <Heading eyebrow="YOUR" title="Subscription" />
+      <Heading eyebrow={t.your} title={t.title} />
 
       <Panel>
         <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -256,39 +255,39 @@ const Overview = ({
             className="font-display text-2xl"
             style={{ color: 'var(--text)' }}
           >
-            {PLAN_NAMES[s.plan]} · {FOR_NAMES[s.forWhom]}
+            {PLAN_NAMES[s.plan]} · {t.forWhom[s.forWhom]}
           </span>
-          {statusBadge(s)}
+          {statusBadge(s, t)}
         </div>
         <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-          Delivering to {s.delivery.address} · {s.delivery.phone}
+          {dict.delivery.to(s.delivery.address, s.delivery.phone)}
         </p>
       </Panel>
 
       {s.status === 'waitlist' && (
         <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-          We&apos;ll email you when {PLAN_NAMES[s.plan]} opens.
+          {t.willEmail(PLAN_NAMES[s.plan])}
         </p>
       )}
 
       {due && s.status !== 'cancelled' && (
         <Panel>
           <p
-            className="text-xs tracking-[0.3em]"
+            className="text-xs uppercase tracking-[0.3em]"
             style={{ color: 'var(--gold)' }}
           >
-            DUE
+            {t.due}
           </p>
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <span className="text-sm" style={{ color: 'var(--text)' }}>
-              {monthName(due.month)} box · {due.amount.toLocaleString()}₮
+              {t.boxFor(dict.month(due.month), due.amount.toLocaleString())}
             </span>
             <Button size="sm" onClick={() => pay(due.id, refresh)}>
-              PAY WITH QPAY
+              {dict.payment.payShort}
             </Button>
           </div>
           <p className="text-xs" style={{ color: 'var(--text-dim)' }}>
-            Pay by the 20th; boxes go out from the 5th.
+            {t.payBy}
           </p>
         </Panel>
       )}
@@ -296,24 +295,22 @@ const Overview = ({
       {s.boxes.length > 0 && (
         <section className="space-y-3">
           <p
-            className="text-xs tracking-[0.4em]"
+            className="text-xs uppercase tracking-[0.4em]"
             style={{ color: 'var(--text-dim)' }}
           >
-            YOUR BOXES
+            {t.boxes}
           </p>
           {s.boxes.map((b) => (
             <Panel key={b.id}>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3 flex-wrap">
                 <span
                   className="font-display text-lg"
                   style={{ color: 'var(--text)' }}
                 >
-                  {monthName(b.month)}
+                  {dict.month(b.month)}
                 </span>
                 <Badge
-                  label={
-                    b.status === 'confirmed' ? 'ON ITS WAY' : 'BEING PACKED'
-                  }
+                  label={b.status === 'confirmed' ? t.onItsWay : t.beingPacked}
                   variant={b.status === 'confirmed' ? 'success' : 'warning'}
                 />
               </div>
@@ -330,7 +327,7 @@ const Overview = ({
                     >
                       <span>
                         {i.listing?.title ?? '—'} · {i.sizeMl}ml{' '}
-                        {TIER_NAMES[i.tier]}
+                        {t.tiers[i.tier]}
                       </span>
                       {/* Loved it? Pre-order the full bottle */}
                       {i.listing?.bottlePrice != null && (
@@ -341,7 +338,7 @@ const Overview = ({
                 </ul>
               ) : (
                 <p className="text-sm" style={{ color: 'var(--text-dim)' }}>
-                  Two surprises on the way.
+                  {t.surprise}
                 </p>
               )}
             </Panel>
@@ -353,8 +350,7 @@ const Overview = ({
         (confirming ? (
           <div className="space-y-3">
             <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-              No more invoices will be sent. A box you&apos;ve already paid for
-              still arrives.
+              {t.cancelNote}
             </p>
             <div className="flex gap-3">
               <Button
@@ -362,7 +358,7 @@ const Overview = ({
                 size="sm"
                 onClick={() => setConfirming(false)}
               >
-                KEEP MY SUBSCRIPTION
+                {t.keep}
               </Button>
               <Button
                 variant="danger"
@@ -370,7 +366,7 @@ const Overview = ({
                 loading={cancel.isPending}
                 onClick={() => cancel.mutate()}
               >
-                YES, CANCEL
+                {t.yesCancel}
               </Button>
             </div>
           </div>
@@ -380,7 +376,7 @@ const Overview = ({
             style={{ color: 'var(--text-dim)' }}
             onClick={() => setConfirming(true)}
           >
-            Cancel subscription
+            {t.cancel}
           </button>
         ))}
     </div>
@@ -394,6 +390,7 @@ const BuyBottle = ({
   listing: NonNullable<BoxItem['listing']>;
 }) => {
   const { addItem } = useCart();
+  const t = useT().subscription;
   return (
     <button
       type="button"
@@ -401,12 +398,13 @@ const BuyBottle = ({
       className="text-xs tracking-widest underline"
       style={{ color: 'var(--gold)' }}
     >
-      BUY THE FULL BOTTLE · {(listing.bottlePrice ?? 0).toLocaleString()}₮
+      {t.buyBottle((listing.bottlePrice ?? 0).toLocaleString())}
     </button>
   );
 };
 
 export const SubscriptionPage = () => {
+  const t = useT().subscription;
   const { data: subscription, isLoading } = useMySubscription();
   const { status, payment, error, payInvoice, cancelPayment, reset } =
     usePayment();
@@ -444,17 +442,16 @@ export const SubscriptionPage = () => {
           <>
             {subscription?.status === 'cancelled' && (
               <p className="text-xs" style={{ color: 'var(--text-dim)' }}>
-                Your subscription is cancelled. Sign up again any time.
+                {t.isCancelled}
               </p>
             )}
             {subscription?.status === 'waitlist' && (
               <Panel>
                 <p className="text-sm" style={{ color: 'var(--gold)' }}>
-                  You&apos;re on the {PLAN_NAMES[subscription.plan]} waitlist.
-                  We&apos;ll email you when it opens.
+                  {t.youAreOnWaitlist(PLAN_NAMES[subscription.plan])}
                 </p>
                 <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                  Want boxes in the meantime? Subscribe to an open plan below.
+                  {t.meanwhile}
                 </p>
               </Panel>
             )}

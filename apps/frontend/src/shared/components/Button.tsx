@@ -46,7 +46,7 @@ export const Button: FC<ButtonProps> = ({
 }) => (
   <button
     disabled={disabled || loading}
-    className={`inline-flex items-center justify-center gap-2 tracking-widest transition-opacity disabled:opacity-40 disabled:cursor-not-allowed ${sizes[size]} ${className}`}
+    className={`inline-flex items-center justify-center gap-2 uppercase tracking-widest transition-opacity disabled:opacity-40 disabled:cursor-not-allowed ${sizes[size]} ${className}`}
     style={{ ...styles[variant], ...style }}
     {...props}
   >

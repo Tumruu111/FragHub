@@ -6,6 +6,7 @@ import { ShoppingBag, User, Menu, X } from 'lucide-react';
 import { isAuthenticated, clearToken, getToken } from '../auth/token';
 import { api } from '../api';
 import { useCart } from '../../features/shop/context/CartContext';
+import { LanguageSwitch, useT } from '../i18n';
 import { CartDrawer } from '../../features/shop/components/CartDrawer';
 
 interface LayoutProps {
@@ -16,6 +17,7 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const authed = isAuthenticated();
+  const t = useT().layout;
   const [menuOpen, setMenuOpen] = useState(false);
   const { itemCount, openCart } = useCart();
 
@@ -34,11 +36,17 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
     }
   };
 
+  const nav = [
+    { path: '/', label: t.collection },
+    { path: '/orders', label: t.orders },
+    { path: '/subscription', label: t.subscription },
+  ];
+
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
       <CartDrawer />
 
-      <div className="announce-bar">FREE SHIPPING!</div>
+      <div className="announce-bar">{t.announce}</div>
 
       <header className="site-header">
         <div className="header-inner">
@@ -47,13 +55,7 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
           </Link>
 
           <nav className="site-nav">
-            {(
-              [
-                ['/', 'Collection'],
-                ['/orders', 'Orders'],
-                ['/subscription', 'Subscription'],
-              ] as [string, string][]
-            ).map(([path, label]) => (
+            {nav.map(({ path, label }) => (
               <Link
                 key={path}
                 to={path}
@@ -74,14 +76,15 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
           </nav>
 
           <div className="header-actions">
+            <LanguageSwitch />
             <button onClick={handleAuth} className="header-btn">
               <User size={14} />
-              <span>{authed ? 'Logout' : 'Login'}</span>
+              <span>{authed ? t.logout : t.login}</span>
             </button>
             <button
               onClick={openCart}
               className="header-icon-btn"
-              aria-label="Cart"
+              aria-label={t.cart}
               style={{ position: 'relative' }}
             >
               <ShoppingBag size={17} />
@@ -110,7 +113,7 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
             <button
               className="mobile-menu-btn"
               onClick={() => setMenuOpen(!menuOpen)}
-              aria-label="Menu"
+              aria-label={t.menu}
             >
               {menuOpen ? <X size={17} /> : <Menu size={17} />}
             </button>
@@ -119,13 +122,7 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
 
         {menuOpen && (
           <div className="mobile-nav">
-            {(
-              [
-                ['/', 'Collection'],
-                ['/orders', 'Orders'],
-                ['/subscription', 'Subscription'],
-              ] as [string, string][]
-            ).map(([path, label]) => (
+            {nav.map(({ path, label }) => (
               <Link
                 key={path}
                 to={path}
@@ -140,7 +137,7 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
               className="mobile-nav-link"
               style={{ color: 'var(--gold)' }}
             >
-              {authed ? 'Logout' : 'Login'}
+              {authed ? t.logout : t.login}
             </button>
           </div>
         )}
@@ -153,9 +150,9 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
           <div className="footer-brand-col">
             <div className="footer-logo">VERITAS PARFUMS</div>
             <p className="footer-tagline">
-              A monthly perfume subscription,
+              {t.tagline1}
               <br />
-              and the full bottles you fall for.
+              {t.tagline2}
             </p>
             <div className="footer-ornament">
               <div className="footer-line" />
@@ -170,25 +167,25 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
           </div>
 
           <div className="footer-col">
-            <p className="footer-col-heading">EXPLORE</p>
+            <p className="footer-col-heading">{t.explore}</p>
             <div className="footer-links">
               <Link to="/" className="footer-link">
-                Collection
+                {t.collection}
               </Link>
               <Link to="/orders" className="footer-link">
-                My Orders
+                {t.myOrders}
               </Link>
               <Link to="/login" className="footer-link">
-                Sign In
+                {t.signIn}
               </Link>
               <Link to="/register" className="footer-link">
-                Create Account
+                {t.createAccount}
               </Link>
             </div>
           </div>
 
           <div className="footer-col">
-            <p className="footer-col-heading">CONTACT US</p>
+            <p className="footer-col-heading">{t.contact}</p>
             <div className="footer-links">
               <a
                 href="mailto:parfumsveritas@gmail.com"
@@ -231,7 +228,7 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
                 className="footer-contact-item"
                 style={{
                   color: 'var(--text-dim)',
-                  fontSize: '0.62rem',
+                  fontSize: '0.75rem',
                   letterSpacing: '0.1em',
                 }}
               >
@@ -253,16 +250,14 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
                   <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                   <circle cx="12" cy="10" r="3" />
                 </svg>
-                Ulaanbaatar, Mongolia
+                {t.city}
               </span>
             </div>
           </div>
         </div>
 
         <div className="footer-bottom">
-          <p className="footer-copy">
-            © 2026 Veritas Parfums · Perfume Subscription &amp; Full Bottles
-          </p>
+          <p className="footer-copy">© 2026 Veritas Parfums · {t.copyright}</p>
         </div>
       </footer>
     </div>

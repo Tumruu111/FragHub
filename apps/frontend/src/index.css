@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&family=Manrope:wght@300;400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -43,6 +43,11 @@ label {
 
     --font-serif: 'Cormorant Garamond', Georgia, serif;
     --font-sans: 'Jost', sans-serif;
+  }
+
+  /* Jost has no Ө or Ү, so Mongolian uses a font that does */
+  html[lang='mn'] {
+    --font-sans: 'Manrope', sans-serif;
   }
 
   * {
@@ -933,7 +938,7 @@ label {
   gap: 2.5rem;
   align-items: center;
 }
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .site-nav {
     display: flex;
   }
@@ -987,7 +992,7 @@ label {
 .header-btn:hover {
   color: var(--gold);
 }
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .header-btn {
     display: flex;
   }
@@ -1018,7 +1023,7 @@ label {
 .mobile-menu-btn:hover {
   color: var(--gold);
 }
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .mobile-menu-btn {
     display: none;
   }
@@ -1772,4 +1777,83 @@ label {
   line-height: 1.6;
   color: var(--text-dim);
   margin: 0.25rem 0 0.75rem;
+}
+
+/* Texts are stored once in sentence case; these labels show in capitals */
+.announce-bar,
+.eyebrow-text,
+.section-label,
+.item-count-label,
+.footer-col-heading,
+.pcard-add-btn,
+.drawer-title,
+.drawer-empty-text,
+.drawer-empty-btn,
+.drawer-total-label,
+.drawer-checkout-btn,
+.qpay-header-title,
+.qpay-status-text,
+.qpay-banks-label,
+.qpay-paid-sub,
+.qpay-error-btn {
+  text-transform: uppercase;
+}
+
+/* Mongolian words run long; wide letter-spacing breaks them up */
+html[lang='mn'] [class*='tracking-[0.'],
+html[lang='mn'] .tracking-widest,
+html[lang='mn'] .announce-bar,
+html[lang='mn'] .eyebrow-text,
+html[lang='mn'] .section-label,
+html[lang='mn'] .nav-link,
+html[lang='mn'] .mobile-nav-link,
+html[lang='mn'] .header-btn,
+html[lang='mn'] .footer-link,
+html[lang='mn'] .pcard-size,
+html[lang='mn'] .pcard-add-btn,
+html[lang='mn'] .drawer-title,
+html[lang='mn'] .drawer-item-size,
+html[lang='mn'] .drawer-total-label,
+html[lang='mn'] .drawer-checkout-btn,
+html[lang='mn'] .drawer-link-btn,
+html[lang='mn'] .hero-cta-btn,
+html[lang='mn'] .qpay-header-title,
+html[lang='mn'] .qpay-banks-label {
+  letter-spacing: 0.06em;
+}
+
+.lang-switch {
+  display: inline-flex;
+  border: 1px solid var(--border2);
+}
+.lang-switch button {
+  min-width: 30px;
+  height: 28px;
+  padding: 0 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.lang-switch button[aria-pressed='true'] {
+  background: var(--gold);
+  color: #0a0a0a;
+}
+.lang-switch button:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .header-inner {
+    padding: 0 1.25rem;
+  }
+  .header-actions {
+    gap: 0.9rem;
+  }
+  .site-logo {
+    font-size: 0.95rem;
+    letter-spacing: 0.14em;
+  }
 }

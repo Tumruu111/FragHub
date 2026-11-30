@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useListings } from '../hooks/useListings';
 import { ProductCard } from '../components/ProductCard';
 import { useNavigate } from 'react-router-dom';
+import { useT } from '../../../shared/i18n';
 import { Layout } from '../../../shared/components/Layout';
 
 const BRANDS = ['TOM FORD', 'CREED', 'CHANEL', 'DIOR', 'PRADA'];
@@ -14,6 +15,7 @@ export default function HomePage() {
   const listings = data?.data;
   const pageInfo = data?.pageInfo;
   const navigate = useNavigate();
+  const t = useT().home;
 
   return (
     <Layout>
@@ -29,18 +31,16 @@ export default function HomePage() {
         <div className="hero-content fade-up">
           <div className="hero-eyebrow">
             <div className="eyebrow-line" />
-            <span className="eyebrow-text">FULL BOTTLES BY PRE-ORDER</span>
+            <span className="eyebrow-text">{t.eyebrow}</span>
             <div className="eyebrow-line" />
           </div>
 
           <h1 className="hero-title">
-            <span className="hero-title-line">The</span>
-            <span className="hero-title-main">Collection</span>
+            <span className="hero-title-line">{t.title1}</span>
+            <span className="hero-title-main">{t.title2}</span>
           </h1>
 
-          <p className="hero-subtitle">
-            Genuine bottles imported to order. Pay half now, half when it lands.
-          </p>
+          <p className="hero-subtitle">{t.subtitle}</p>
 
           <div className="hero-cta-row">
             <button
@@ -51,7 +51,7 @@ export default function HomePage() {
               }
               className="hero-cta-btn"
             >
-              <span>Explore Now</span>
+              <span>{t.explore}</span>
               <svg
                 width="14"
                 height="14"
@@ -102,13 +102,13 @@ export default function HomePage() {
       <section id="collection" className="collection-section">
         <div className="collection-header fade-up">
           <div className="collection-header-left">
-            <span className="section-label">OUR SELECTION</span>
-            <h2 className="section-title">Fragrances</h2>
+            <span className="section-label">{t.selection}</span>
+            <h2 className="section-title">{t.fragrances}</h2>
           </div>
           <div className="collection-header-right">
             <span className="item-count">
               {isLoading ? '—' : `${pageInfo?.total ?? 0}`}
-              <span className="item-count-label"> PIECES</span>
+              <span className="item-count-label"> {t.pieces}</span>
             </span>
             <div className="header-divider" />
           </div>
@@ -157,7 +157,7 @@ export default function HomePage() {
                 strokeLinecap="round"
               />
             </svg>
-            <p className="error-text">Failed to load the collection.</p>
+            <p className="error-text">{t.loadFailed}</p>
           </div>
         )}
 
@@ -188,7 +188,7 @@ export default function HomePage() {
                 fontWeight: 300,
               }}
             >
-              No fragrances yet
+              {t.empty}
             </p>
           </div>
         )}
@@ -211,8 +211,9 @@ export default function HomePage() {
               disabled={!pageInfo.hasPreviousPage}
               style={{
                 padding: '0.5rem 1.25rem',
-                fontSize: '0.65rem',
-                letterSpacing: '0.2em',
+                fontSize: '0.75rem',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
                 border: '1px solid var(--border)',
                 background: 'transparent',
                 color: pageInfo.hasPreviousPage
@@ -222,7 +223,7 @@ export default function HomePage() {
                 transition: 'color 0.2s, border-color 0.2s',
               }}
             >
-              ← PREV
+              {t.prev}
             </button>
 
             {Array.from(
@@ -238,7 +239,7 @@ export default function HomePage() {
                 style={{
                   width: '2rem',
                   height: '2rem',
-                  fontSize: '0.7rem',
+                  fontSize: '0.75rem',
                   border:
                     p === page
                       ? '1px solid var(--gold)'
@@ -262,8 +263,9 @@ export default function HomePage() {
               disabled={!pageInfo.hasNextPage}
               style={{
                 padding: '0.5rem 1.25rem',
-                fontSize: '0.65rem',
-                letterSpacing: '0.2em',
+                fontSize: '0.75rem',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
                 border: '1px solid var(--border)',
                 background: 'transparent',
                 color: pageInfo.hasNextPage
@@ -273,7 +275,7 @@ export default function HomePage() {
                 transition: 'color 0.2s, border-color 0.2s',
               }}
             >
-              NEXT →
+              {t.next}
             </button>
           </div>
         )}
@@ -283,18 +285,18 @@ export default function HomePage() {
         {[
           {
             icon: '◈',
-            title: 'Genuine Bottles',
-            desc: 'Imported from authorized sellers',
+            title: t.genuineTitle,
+            desc: t.genuineText,
           },
           {
             icon: '◇',
-            title: 'Pay Half Now',
-            desc: 'The rest when it arrives in UB',
+            title: t.halfTitle,
+            desc: t.halfText,
           },
           {
             icon: '◉',
-            title: 'Try Before You Buy',
-            desc: 'Two 5ml decants a month with a subscription',
+            title: t.tryTitle,
+            desc: t.tryText,
           },
         ].map((f) => (
           <div key={f.title} className="craft-item">

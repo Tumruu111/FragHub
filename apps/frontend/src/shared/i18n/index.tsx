@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
+import { api } from '../api';
+import { isAuthenticated } from '../auth/token';
 import { en, type Dict } from './en';
 import { mn } from './mn';
 
@@ -10,12 +12,21 @@ export type Lang = 'mn' | 'en';
 const DICTS: Record<Lang, Dict> = { mn, en };
 const STORAGE_KEY = 'veritas.lang';
 
-// Mongolian unless this browser chose English before
-const loadLang = (): Lang => {
+// The language chosen in this browser, or null if none was
+const savedLang = (): Lang | null => {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'mn';
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved === 'en' || saved === 'mn' ? saved : null;
   } catch {
-    return 'mn';
+    return null;
+  }
+};
+
+const saveLang = (lang: Lang) => {
+  try {
+    localStorage.setItem(STORAGE_KEY, lang);
+  } catch {
+    // Private mode or storage full; the choice lasts for this visit
   }
 };
 
@@ -23,10 +34,15 @@ const LangContext = createContext<{
   lang: Lang;
   t: Dict;
   setLang: (lang: Lang) => void;
+  // What to tell the server when signing in: a language chosen here, if any
+  chosen: Lang | null;
+  // After signing in: take on the account's language
+  adoptLang: (lang: Lang) => void;
 } | null>(null);
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const [lang, setLangState] = useState<Lang>(loadLang);
+  const [chosen, setChosen] = useState<Lang | null>(savedLang);
+  const lang = chosen ?? 'mn';
   const { pathname } = useLocation();
   // The admin panel is English only
   const pageLang = pathname.startsWith('/admin') ? 'en' : lang;
@@ -36,17 +52,22 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
     document.documentElement.lang = pageLang;
   }, [pageLang]);
 
+  const adoptLang = (next: Lang) => {
+    setChosen(next);
+    saveLang(next);
+  };
+
   const setLang = (next: Lang) => {
-    setLangState(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Private mode or storage full; the choice lasts for this visit
-    }
+    adoptLang(next);
+    // Emails follow the switch too. If this fails, signing in next sends it.
+    if (isAuthenticated())
+      api.put('/auth/language', { lang: next }).catch(() => undefined);
   };
 
   return (
-    <LangContext.Provider value={{ lang, t: DICTS[lang], setLang }}>
+    <LangContext.Provider
+      value={{ lang, t: DICTS[lang], setLang, chosen, adoptLang }}
+    >
       {children}
     </LangContext.Provider>
   );

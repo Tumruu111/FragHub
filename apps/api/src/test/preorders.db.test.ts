@@ -187,6 +187,38 @@ describe('the pre-order steps', () => {
   });
 });
 
+describe('emails', () => {
+  const sent = (to: string) =>
+    sendEmail.mock.calls
+      .map(([e]) => e as { to: string; subject: string; data?: unknown })
+      .filter((e) => e.to === to);
+
+  it('go to the customer in Mongolian and to the shop in English', async () => {
+    const p = await place();
+    await service.settlePreorderPayment((await paymentOf(p.id, 'deposit')).id);
+    const [mine] = sent('bat@example.com');
+    expect(mine.subject).toMatch(/захиалж байна/);
+    expect(mine.data).toMatchObject({ lang: 'mn', totalLabel: 'Нийт' });
+    const shop = sendEmail.mock.calls
+      .map(([e]) => e as { subject: string; data?: unknown })
+      .find((e) => /order from the supplier/.test(e.subject));
+    expect(shop?.data).toMatchObject({ lang: 'en', greeting: null });
+  });
+
+  it('go in English to a customer who chose English', async () => {
+    await prisma.user.update({ where: { id: 'bat' }, data: { lang: 'en' } });
+    const p = await place();
+    await service.settlePreorderPayment((await paymentOf(p.id, 'deposit')).id);
+    await service.markArrived(p.id);
+    await service.settlePreorderPayment((await paymentOf(p.id, 'balance')).id);
+    expect(sent('bat@example.com').map((e) => e.subject)).toEqual([
+      expect.stringMatching(/We're ordering your bottles/),
+      expect.stringMatching(/Your bottles have arrived/),
+      expect.stringMatching(/Paid in full/),
+    ]);
+  });
+});
+
 describe('payableError', () => {
   it('only lets the payment that is due be paid', () => {
     expect(

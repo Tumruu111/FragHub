@@ -1,6 +1,7 @@
 import { prisma } from '../../lib/prisma';
 import { logger } from '../../lib/logger';
 import { sendEmail } from '../../lib/email';
+import { EMAIL_TEXTS } from '../../lib/emailTexts';
 import { config } from '../../config';
 import {
   BOX_SIZE_ML,
@@ -42,18 +43,22 @@ export const createMonthInvoices = async (month: string): Promise<number> => {
       continue; // created by a run at the same time
     }
     created++;
+    const { plan, ...text } = EMAIL_TEXTS[s.user.lang].invoice(
+      s.user.name,
+      month,
+      LAST_PAY_DAY,
+      SHIP_DAY
+    );
     sendEmail({
       to: s.user.email,
-      subject: `Your ${monthName(month)} Veritas box is ready to pay`,
+      subject: text.subject,
       template: 'subscription-invoice',
       data: {
-        name: s.user.name,
-        month: monthName(month),
-        plan: PLAN_NAMES[s.plan],
-        amount: PLANS[s.plan].price.toLocaleString(),
+        ...text,
+        lang: s.user.lang,
+        plan: plan(PLAN_NAMES[s.plan]),
+        amount: PLANS[s.plan].price.toLocaleString('en-US'),
         payUrl: `${config.siteUrl}/subscription`,
-        lastDay: LAST_PAY_DAY,
-        shipDay: SHIP_DAY,
       },
     }).catch((err) => logger.error('Invoice email failed', err));
   }

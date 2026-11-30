@@ -46,8 +46,6 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
     <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
       <CartDrawer />
 
-      <div className="announce-bar">{t.announce}</div>
-
       <header className="site-header">
         <div className="header-inner">
           <Link to="/" className="site-logo">

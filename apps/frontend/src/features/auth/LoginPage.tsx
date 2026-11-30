@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { api } from '../../shared/api';
 import { setToken } from '../../shared/auth';
-import { LanguageSwitch, useT } from '../../shared/i18n';
+import { LanguageSwitch, useLang } from '../../shared/i18n';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';
 
 export const LoginPage = () => {
   const navigate = useNavigate();
-  const dict = useT();
+  const { t: dict, chosen, adoptLang } = useLang();
   const t = dict.auth;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -23,8 +23,13 @@ export const LoginPage = () => {
     setError('');
     setLoading(true);
     try {
-      const res = await api.post('/auth/login', { email, password });
+      const res = await api.post('/auth/login', {
+        email,
+        password,
+        lang: chosen ?? undefined,
+      });
       setToken(res.data.token);
+      adoptLang(res.data.user.lang);
       navigate('/');
     } catch (e: any) {
       setError(e?.response?.data?.message ?? 'Login failed.');

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { Language } from '../../generated/prisma/enums';
 import { MAX_BOTTLES_PER_ORDER } from './preorders';
 
 // Input rules for everything users and admins send us. Each schema both
@@ -17,7 +18,19 @@ const password = z
   .min(8, { error: 'Password must be at least 8 characters' })
   .max(128, { error: 'Password is too long' });
 
-export const registerSchema = z.object({ name, email, password });
+// A missing or unknown language never blocks signing up or in
+const optionalLang = z.enum(Language).optional().catch(undefined);
+
+export const registerSchema = z.object({
+  name,
+  email,
+  password,
+  lang: optionalLang,
+});
+
+export const languageSchema = z.object({
+  lang: z.enum(Language, { error: 'Unknown language' }),
+});
 
 export const loginSchema = z.object({
   email: z.string({ error: 'Email is required' }).min(1, {
@@ -26,6 +39,7 @@ export const loginSchema = z.object({
   password: z.string({ error: 'Password is required' }).min(1, {
     error: 'Email and password are required',
   }),
+  lang: optionalLang,
 });
 
 export const userUpdateSchema = z

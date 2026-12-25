@@ -7,6 +7,7 @@ import type { Client } from 'pg';
 import { applyMigrations, connectToFreshSchema } from './db';
 
 const DECANT_MIGRATION = '20261113120000_decant_sizes';
+const RESET_MIGRATION = '20261225120000_password_reset';
 
 // Listings as the old schema stored them: one size per listing, a price and a
 // stock count of bottles
@@ -39,6 +40,13 @@ const order = async (id: string) =>
 beforeAll(async () => {
   db = await connectToFreshSchema('test_migrations');
   await applyMigrations(db, async (name) => {
+    if (name === RESET_MIGRATION)
+      await db.query(
+        `INSERT INTO "User" ("id", "name", "email", "password", "updatedAt") VALUES
+           ('capitals', 'C', 'Mixed@Example.com', 'x', now()),
+           ('twin-1', 'T', 'Twin@example.com', 'x', now()),
+           ('twin-2', 'T', 'twin@example.com', 'x', now())`
+      );
     if (name !== DECANT_MIGRATION) return;
     await db.query(
       `INSERT INTO "User" ("id", "name", "email", "password", "updatedAt")
@@ -113,9 +121,22 @@ describe('decant migration', () => {
     expect(tables).not.toContain('Payment');
     expect(tables).toContain('Preorder');
     // Accounts from before languages start in Mongolian
-    const user = await db.query(`SELECT "lang" FROM "User"`);
+    const user = await db.query(
+      `SELECT "lang" FROM "User" WHERE "id" = 'buyer'`
+    );
     expect(user.rows).toEqual([{ lang: 'mn' }]);
     // Orders already placed are kept
     expect(await order('order-five')).toEqual({ sizeMl: 5, price: 18000 });
+  });
+
+  it('puts emails in lower case, unless two accounts would clash', async () => {
+    const { rows } = await db.query(
+      `SELECT "email" FROM "User" WHERE "id" <> 'buyer' ORDER BY "id"`
+    );
+    expect(rows.map((r) => r.email)).toEqual([
+      'mixed@example.com',
+      'Twin@example.com',
+      'twin@example.com',
+    ]);
   });
 });

@@ -13,20 +13,14 @@ export const blacklistToken = async (token: string, expiresAt: Date) => {
   }
 };
 
-export const isTokenBlacklisted = async (token: string): Promise<boolean> => {
-  try {
-    const entry = await prisma.tokenBlacklist.findUnique({ where: { token } });
-    return !!entry;
-  } catch {
-    return false;
-  }
-};
+export const isTokenBlacklisted = async (token: string): Promise<boolean> =>
+  !!(await prisma.tokenBlacklist.findUnique({ where: { token } }));
 
 export const purgeExpiredTokens = async () => {
   try {
-    const { count } = await prisma.tokenBlacklist.deleteMany({
-      where: { expiresAt: { lt: new Date() } },
-    });
+    const expired = { where: { expiresAt: { lt: new Date() } } };
+    const { count } = await prisma.tokenBlacklist.deleteMany(expired);
+    await prisma.passwordReset.deleteMany(expired);
     if (count > 0) logger.info('Purged expired tokens', { count });
   } catch (err) {
     logger.error('Failed to purge expired tokens', err);

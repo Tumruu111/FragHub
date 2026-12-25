@@ -60,8 +60,8 @@ Paste (with real values — never commit this file):
 NODE_ENV=production
 PORT=3333
 DATABASE_URL="<your NEW Neon connection string>"
-JWT_SECRET="<the value from your local .env>"
-ADMIN_SECRET_KEY="<the value from your local .env>"
+JWT_SECRET="<new random value, see .env.example>"
+ADMIN_SECRET_KEY="<new random value; delete this line once your admin account exists>"
 ALLOWED_ORIGIN=https://veritasparfums.com
 SITE_URL=https://veritasparfums.com
 
@@ -71,6 +71,10 @@ SMTP_SECURE=true
 SMTP_USER=parfumsveritas@gmail.com
 SMTP_PASS=<gmail app password>
 SMTP_FROM="Veritas Parfums <parfumsveritas@gmail.com>"
+
+# Proxies in front of the API. 1 is Caddy alone; add one for each more, such
+# as Cloudflare's orange cloud. Too low and all visitors share one login limit.
+TRUST_PROXY=1
 
 QPAY_USERNAME=<real merchant username>
 QPAY_PASSWORD=<real merchant password>

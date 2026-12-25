@@ -1,25 +1,17 @@
 import { GraphQLError } from 'graphql';
 import { prisma } from '../../../lib/prisma';
-import bcrypt from 'bcrypt';
 import { requireAdmin, requireAuth } from '../../guards';
 import type { GraphQLContext } from '../../context';
-import { config } from '../../../config';
 import {
   listingDetailsSchema,
+  userUpdateSchema,
   validate,
-  validateUserUpdate,
 } from '../../../lib/validation';
 import {
   statusForVolume,
   validateBottlePrice,
   validateVolume,
 } from '../../../lib/listings';
-
-interface UserFields {
-  name: string;
-  email: string;
-  password: string;
-}
 
 // Why a pending-only order update matched nothing
 const settledError = async (orderId: string) => {
@@ -57,7 +49,7 @@ interface UpdateListingInput {
 export const mutations = {
   updateUser: async (
     _: any,
-    args: { id: string; input: Partial<UserFields> },
+    args: { id: string; input: { name?: string | null } },
     ctx: GraphQLContext
   ) => {
     const caller = requireAuth(ctx);
@@ -65,18 +57,11 @@ export const mutations = {
       throw new GraphQLError('Forbidden', {
         extensions: { code: 'FORBIDDEN' },
       });
-    const validationError = validateUserUpdate(args.input);
-    if (validationError) throw new GraphQLError(validationError);
+    const update = validate(userUpdateSchema, args.input);
+    if (!update.ok) throw new GraphQLError(update.error);
     const user = await prisma.user.findUnique({ where: { id: args.id } });
     if (!user) throw new GraphQLError('User not found');
-    const data: Partial<UserFields> = { ...args.input };
-    if (args.input.name) data.name = args.input.name.trim();
-    if (args.input.password)
-      data.password = await bcrypt.hash(
-        args.input.password,
-        config.auth.bcryptRounds
-      );
-    return prisma.user.update({ where: { id: args.id }, data });
+    return prisma.user.update({ where: { id: args.id }, data: update.data });
   },
 
   deleteUser: async (_: any, args: { id: string }, ctx: GraphQLContext) => {

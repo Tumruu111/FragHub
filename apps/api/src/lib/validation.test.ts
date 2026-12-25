@@ -26,6 +26,18 @@ describe('registerSchema', () => {
     });
   });
 
+  it('treats capitals and spaces in an email as the same address', () => {
+    const typed = ' Bat@Example.com ';
+    const password = 'longenough';
+    expect(
+      validate(registerSchema, { name: 'Bat', email: typed, password }).data
+        ?.email
+    ).toBe('bat@example.com');
+    expect(validate(loginSchema, { email: typed, password }).data?.email).toBe(
+      'bat@example.com'
+    );
+  });
+
   it('gives a readable first error', () => {
     const base = {
       name: 'Bat',
@@ -92,6 +104,7 @@ describe('validateUserUpdate', () => {
   it('needs at least one field', () => {
     expect(validateUserUpdate({})).toBe('No fields to update');
     expect(validateUserUpdate({ name: 'Saraa' })).toBeNull();
+    expect(validateUserUpdate({ password: 'longenough' })).not.toBeNull();
   });
 });
 

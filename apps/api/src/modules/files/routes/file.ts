@@ -8,7 +8,12 @@ const upload = multer({
   fileFilter(_req, file, cb) {
     const allowed = ['image/jpeg', 'image/png', 'image/webp'];
     if (allowed.includes(file.mimetype)) cb(null, true);
-    else cb(new Error('Only JPEG, PNG, and WEBP are allowed'));
+    else
+      cb(
+        Object.assign(new Error('Only JPEG, PNG, and WEBP are allowed'), {
+          expose: true,
+        })
+      );
   },
 });
 

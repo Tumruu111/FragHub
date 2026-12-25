@@ -144,6 +144,8 @@ model SubscriptionInvoice {
   subscriptionId String
   subscription   Subscription  @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
   month          String        // "2026-12", in Ulaanbaatar time
+  // What it pays for, which stays when the subscriber changes plan later
+  plan           SubscriptionPlan
   amount         Decimal       @db.Decimal(10,2)
   status         PaymentStatus @default(pending)
   qpayInvoiceId  String?

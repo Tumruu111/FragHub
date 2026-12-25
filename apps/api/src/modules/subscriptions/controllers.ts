@@ -1,8 +1,9 @@
 import type { Request, Response } from 'express';
+import type { SubscriptionInvoice } from '../../../generated/prisma/client';
 import { prisma } from '../../lib/prisma';
 import { logger } from '../../lib/logger';
 import { getUserFromRequest } from '../../lib/auth';
-import { createInvoice, checkInvoicePaid } from '../../lib/qpay';
+import { cancelInvoice, checkInvoicePaid, createInvoice } from '../../lib/qpay';
 import { subscribeSchema, validate } from '../../lib/validation';
 import {
   PLANS,
@@ -48,9 +49,30 @@ export const subscribe = async (req: Request, res: Response) => {
       update: details,
     });
 
-    if (status === 'waitlist') return res.status(201).json({ waitlist: true });
+    if (status === 'waitlist') {
+      // Nothing to pay while waiting: drop a sign-up invoice nobody opened
+      await prisma.subscriptionInvoice.deleteMany({
+        where: {
+          subscriptionId: subscription.id,
+          status: 'pending',
+          qpayInvoiceId: null,
+        },
+      });
+      return res.status(201).json({ waitlist: true });
+    }
 
     const month = firstBillingMonth(new Date());
+    const { price } = PLANS[plan];
+    // Switched plan before paying, and no QR was made for the old price yet
+    await prisma.subscriptionInvoice.updateMany({
+      where: {
+        subscriptionId: subscription.id,
+        month,
+        status: 'pending',
+        qpayInvoiceId: null,
+      },
+      data: { plan, amount: price },
+    });
     const invoice = await prisma.subscriptionInvoice.upsert({
       where: {
         subscriptionId_month: { subscriptionId: subscription.id, month },
@@ -58,10 +80,19 @@ export const subscribe = async (req: Request, res: Response) => {
       create: {
         subscriptionId: subscription.id,
         month,
-        amount: PLANS[plan].price,
+        plan,
+        amount: price,
       },
       update: {},
     });
+    // Cancelled after paying and back in the same month: nothing more to pay
+    if (invoice.status === 'paid') {
+      await prisma.subscription.update({
+        where: { id: subscription.id },
+        data: { status: 'active' },
+      });
+      return res.status(201).json({ month });
+    }
     return res.status(201).json({ invoiceId: invoice.id, month });
   } catch (err) {
     logger.error('subscribe failed', err);
@@ -105,22 +136,15 @@ export const payInvoice = async (req: Request, res: Response) => {
         )} boxes have shipped. Next month's invoice comes on the 1st.`,
       });
 
-    const amount = Number(invoice.amount);
-    let qpay = invoice.qpayInvoiceId
-      ? {
-          qrText: invoice.qpayQrText,
-          qrImage: invoice.qpayQrImage,
-          urls: invoice.qpayUrls,
-        }
-      : null;
-    if (!qpay) {
+    let qr: SubscriptionInvoice = invoice;
+    if (!invoice.qpayInvoiceId) {
       const created = await createInvoice({
         paymentId: invoice.id,
-        amount,
+        amount: Number(invoice.amount),
         description: `Veritas Parfums box — ${monthName(invoice.month)}`,
       });
-      await prisma.subscriptionInvoice.update({
-        where: { id: invoice.id },
+      const saved = await prisma.subscriptionInvoice.updateMany({
+        where: { id: invoice.id, qpayInvoiceId: null, amount: invoice.amount },
         data: {
           qpayInvoiceId: created.invoiceId,
           qpayQrText: created.qrText,
@@ -128,10 +152,26 @@ export const payInvoice = async (req: Request, res: Response) => {
           qpayUrls: created.urls,
         },
       });
-      qpay = created;
+      // Two taps at once each made an invoice: keep one, withdraw the other
+      if (saved.count === 0)
+        cancelInvoice(created.invoiceId).catch((err) =>
+          logger.error('Could not withdraw a spare QPay invoice', err)
+        );
+      qr = await prisma.subscriptionInvoice.findUniqueOrThrow({
+        where: { id: invoice.id },
+      });
+      // The price changed meanwhile and has no QR yet
+      if (!qr.qpayInvoiceId)
+        return res.status(409).json({ message: 'Failed to create payment' });
     }
 
-    return res.json({ paymentId: invoice.id, amount, ...qpay });
+    return res.json({
+      paymentId: qr.id,
+      amount: Number(qr.amount),
+      qrText: qr.qpayQrText,
+      qrImage: qr.qpayQrImage,
+      urls: qr.qpayUrls,
+    });
   } catch (err) {
     logger.error('payInvoice failed', err);
     return res.status(500).json({ message: 'Failed to create payment' });
@@ -147,7 +187,10 @@ export const checkSubscriptionInvoice = async (req: Request, res: Response) => {
     if (invoice.status === 'paid') return res.json({ status: 'paid' });
     if (!invoice.qpayInvoiceId) return res.json({ status: 'pending' });
 
-    const paid = await checkInvoicePaid(invoice.qpayInvoiceId);
+    const paid = await checkInvoicePaid(
+      invoice.qpayInvoiceId,
+      Number(invoice.amount)
+    );
     if (!paid) return res.json({ status: 'pending' });
     if (await settleInvoice(invoice.id))
       logger.info('Subscription month paid', { invoiceId: invoice.id });
@@ -167,7 +210,7 @@ export const settleInvoiceFromCallback = async (
   });
   if (!invoice) return false;
   if (invoice.status !== 'paid' && invoice.qpayInvoiceId) {
-    if (await checkInvoicePaid(invoice.qpayInvoiceId)) {
+    if (await checkInvoicePaid(invoice.qpayInvoiceId, Number(invoice.amount))) {
       await settleInvoice(invoice.id);
       logger.info('Subscription month paid via callback', { invoiceId });
     }

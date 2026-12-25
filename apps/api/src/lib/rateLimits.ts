@@ -71,3 +71,14 @@ export const apiLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
 });
+
+// New orders and sign-ups per login, so one account can't fill the order list
+// or have QPay make endless invoices. Without a login they are refused anyway.
+export const orderLimiter = rateLimit({
+  windowMs: QUARTER_HOUR,
+  max: 10,
+  keyGenerator: (req) => req.headers.authorization ?? 'none',
+  message: tooManyRequests,
+  standardHeaders: true,
+  legacyHeaders: false,
+});

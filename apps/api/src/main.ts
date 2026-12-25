@@ -7,6 +7,7 @@ import { expressMiddleware } from '@as-integrations/express4';
 import { apolloServer } from './graphql';
 import { buildContext } from './graphql/context';
 import { config } from './config';
+import { errorHandler } from './lib/errorHandler';
 import { apiLimiter, graphqlLimiter } from './lib/rateLimits';
 import { purgeExpiredTokens } from './lib/tokenBlacklist';
 import { logger } from './lib/logger';
@@ -49,6 +50,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/preorders', preorderRoutes);
 app.use('/api/subscriptions', subscriptionRoutes);
+app.use(errorHandler);
 
 purgeExpiredTokens().catch(console.error);
 

@@ -20,6 +20,7 @@ import { queries } from './resolvers/queries/listingQueries';
 import { mutations } from './resolvers/mutations/mutations';
 import { prisma } from '../lib/prisma';
 import type { GraphQLContext } from './context';
+import { hideInternalErrors, queryLimits } from './limits';
 import { config } from '../config';
 
 export const apolloServer = new ApolloServer<GraphQLContext>({
@@ -69,6 +70,9 @@ export const apolloServer = new ApolloServer<GraphQLContext>({
       },
     },
   },
+  validationRules: [queryLimits],
+  parseOptions: { maxTokens: 1000 },
+  formatError: hideInternalErrors,
   // Disable introspection in production — prevents schema mapping by attackers
   introspection: config.isDev,
 });

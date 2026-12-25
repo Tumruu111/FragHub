@@ -1,8 +1,9 @@
 import type { Request, Response } from 'express';
+import type { PreorderPayment } from '../../../generated/prisma/client';
 import { prisma } from '../../lib/prisma';
 import { logger } from '../../lib/logger';
 import { getUserFromRequest } from '../../lib/auth';
-import { createInvoice, checkInvoicePaid } from '../../lib/qpay';
+import { cancelInvoice, checkInvoicePaid, createInvoice } from '../../lib/qpay';
 import { createPreorderSchema, validate } from '../../lib/validation';
 import {
   PreorderError,
@@ -20,17 +21,18 @@ const findPayment = (id: string) =>
     include: { preorder: true },
   });
 
+const savedQr = (payment: PreorderPayment) => ({
+  paymentId: payment.id,
+  amount: Number(payment.amount),
+  qrText: payment.qpayQrText,
+  qrImage: payment.qpayQrImage,
+  urls: payment.qpayUrls,
+});
+
 // QR data for a payment, creating its QPay invoice the first time
 const qrFor = async (payment: PaymentWithPreorder) => {
+  if (payment.qpayInvoiceId) return savedQr(payment);
   const amount = Number(payment.amount);
-  if (payment.qpayInvoiceId)
-    return {
-      paymentId: payment.id,
-      amount,
-      qrText: payment.qpayQrText,
-      qrImage: payment.qpayQrImage,
-      urls: payment.qpayUrls,
-    };
 
   const invoice = await createInvoice({
     paymentId: payment.id,
@@ -39,8 +41,8 @@ const qrFor = async (payment: PaymentWithPreorder) => {
       payment.kind === 'deposit' ? '50% deposit' : 'the rest'
     }`,
   });
-  await prisma.preorderPayment.update({
-    where: { id: payment.id },
+  const saved = await prisma.preorderPayment.updateMany({
+    where: { id: payment.id, qpayInvoiceId: null },
     data: {
       qpayInvoiceId: invoice.invoiceId,
       qpayQrText: invoice.qrText,
@@ -48,13 +50,17 @@ const qrFor = async (payment: PaymentWithPreorder) => {
       qpayUrls: invoice.urls,
     },
   });
-  return {
-    paymentId: payment.id,
-    amount,
-    qrText: invoice.qrText,
-    qrImage: invoice.qrImage,
-    urls: invoice.urls,
-  };
+  // Two taps at once each made an invoice. Everyone gets the one we kept
+  // track of, and the other is withdrawn so nobody can pay it.
+  if (saved.count === 0)
+    cancelInvoice(invoice.invoiceId).catch((err) =>
+      logger.error('Could not withdraw a spare QPay invoice', err)
+    );
+  return savedQr(
+    await prisma.preorderPayment.findUniqueOrThrow({
+      where: { id: payment.id },
+    })
+  );
 };
 
 // POST /api/preorders
@@ -134,7 +140,9 @@ export const checkPreorderPayment = async (req: Request, res: Response) => {
     if (payment.status === 'paid') return res.json({ status: 'paid' });
     if (!payment.qpayInvoiceId) return res.json({ status: 'pending' });
 
-    if (!(await checkInvoicePaid(payment.qpayInvoiceId)))
+    if (
+      !(await checkInvoicePaid(payment.qpayInvoiceId, Number(payment.amount)))
+    )
       return res.json({ status: 'pending' });
     if (await settlePreorderPayment(payment.id))
       logger.info('Pre-order payment paid', { paymentId: payment.id });
@@ -157,7 +165,7 @@ export const settlePreorderFromCallback = async (
   if (
     payment.status !== 'paid' &&
     payment.qpayInvoiceId &&
-    (await checkInvoicePaid(payment.qpayInvoiceId)) &&
+    (await checkInvoicePaid(payment.qpayInvoiceId, Number(payment.amount))) &&
     (await settlePreorderPayment(payment.id))
   )
     logger.info('Pre-order payment paid via callback', { paymentId });

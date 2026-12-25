@@ -81,6 +81,7 @@ const subscriber = async (id: string, forWhom: 'him' | 'her', paid = true) => {
       data: {
         subscriptionId: s.id,
         month: MONTH,
+        plan: 'base',
         amount: 99000,
         status: 'paid',
         paidAt: new Date(),
@@ -110,7 +111,12 @@ describe('subscription months on a real database', () => {
       data: { status: 'pending' },
     });
     const invoice = await prisma.subscriptionInvoice.create({
-      data: { subscriptionId: s.id, month: MONTH, amount: 99000 },
+      data: {
+        subscriptionId: s.id,
+        month: MONTH,
+        plan: 'base',
+        amount: 99000,
+      },
     });
 
     const results = await Promise.all([
@@ -141,6 +147,44 @@ describe('subscription months on a real database', () => {
       'sauvage',
     ]);
     expect(await prisma.box.count()).toBe(1);
+  });
+
+  it('still sends the box when someone cancels after paying', async () => {
+    const s = await subscriber('bat', 'him');
+    await prisma.subscription.update({
+      where: { id: s.id },
+      data: { status: 'cancelled' },
+    });
+    expect(await service.proposeBoxes(MONTH)).toBe(1);
+    // But they get no more invoices
+    expect(await service.createMonthInvoices('2027-01')).toBe(0);
+  });
+
+  it('sends the plan that was paid for, not one chosen afterwards', async () => {
+    const s = await subscriber('bat', 'him');
+    await prisma.subscription.update({
+      where: { id: s.id },
+      data: { plan: 'premium', status: 'waitlist' },
+    });
+    await service.proposeBoxes(MONTH);
+    expect((await boxOf(s.id)).items.map((i) => i.tier).sort()).toEqual([
+      'arabian',
+      'designer',
+    ]);
+  });
+
+  it('picks the box at once when a month is paid after the 20th', async () => {
+    const s = await subscriber('bat', 'him', false);
+    const invoice = await prisma.subscriptionInvoice.create({
+      data: {
+        subscriptionId: s.id,
+        month: '2026-01',
+        plan: 'base',
+        amount: 99000,
+      },
+    });
+    await service.settleInvoice(invoice.id);
+    expect(await prisma.box.count({ where: { month: '2026-01' } })).toBe(1);
   });
 
   it('keeps ml claimed by unconfirmed boxes for them', async () => {

@@ -10,10 +10,14 @@ import {
   PROPOSE_DAY,
   INVOICE_DAY,
   SHIP_DAY,
+  canPayInvoice,
   monthAndDay,
   pickBoxes,
   type Plan,
 } from '../../lib/subscriptions';
+
+// Errors thrown here are written for the admin to read
+export class SubscriptionError extends Error {}
 
 // "2026-12" → "December 2026"
 export const monthName = (month: string) =>
@@ -37,7 +41,12 @@ export const createMonthInvoices = async (month: string): Promise<number> => {
   for (const s of subscriptions) {
     try {
       await prisma.subscriptionInvoice.create({
-        data: { subscriptionId: s.id, month, amount: PLANS[s.plan].price },
+        data: {
+          subscriptionId: s.id,
+          month,
+          plan: s.plan,
+          amount: PLANS[s.plan].price,
+        },
       });
     } catch {
       continue; // created by a run at the same time
@@ -81,18 +90,26 @@ export const settleInvoice = async (invoiceId: string): Promise<boolean> => {
     where: { id: invoice.subscriptionId, status: 'pending' },
     data: { status: 'active' },
   });
+  // The calendar stops picking boxes on the 20th. A QR opened before then can
+  // still be paid after, so that box is picked here.
+  if (!canPayInvoice(invoice.month, new Date())) {
+    logger.warn('Subscription month paid late', { invoiceId });
+    await proposeBoxes(invoice.month).catch((err) =>
+      logger.error('Could not pick a late box', err)
+    );
+  }
   return true;
 };
 
 // Picks a box for every subscriber who has paid for the month and doesn't
-// have one yet. Ml that other unconfirmed boxes this month already claim is
+// have one yet, including those who cancelled after paying. Ml that other unconfirmed boxes this month already claim is
 // kept for them. Safe to run more than once, so late payers get picked too.
 export const proposeBoxes = async (month: string): Promise<number> => {
   const paid = await prisma.subscriptionInvoice.findMany({
     where: {
       month,
       status: 'paid',
-      subscription: { status: 'active', boxes: { none: { month } } },
+      subscription: { boxes: { none: { month } } },
     },
     include: {
       subscription: { include: { boxes: { include: { items: true } } } },
@@ -114,9 +131,9 @@ export const proposeBoxes = async (month: string): Promise<number> => {
   );
 
   const picked = pickBoxes(
-    paid.map(({ subscription: s }) => ({
+    paid.map(({ plan, subscription: s }) => ({
       subscriptionId: s.id,
-      plan: s.plan,
+      plan,
       forWhom: s.forWhom,
       alreadySent: s.boxes.flatMap((b) =>
         b.items.flatMap((i) => (i.listingId ? [i.listingId] : []))
@@ -160,13 +177,15 @@ export const swapBoxItem = async (itemId: string, listingId: string) => {
     where: { id: itemId },
     include: { box: true },
   });
-  if (!item) throw new Error('Box item not found');
+  if (!item) throw new SubscriptionError('Box item not found');
   if (item.box.status !== 'proposed')
-    throw new Error('This box is already confirmed');
+    throw new SubscriptionError('This box is already confirmed');
   const listing = await prisma.listing.findUnique({ where: { id: listingId } });
-  if (!listing) throw new Error('Listing not found');
+  if (!listing) throw new SubscriptionError('Listing not found');
   if (listing.volumeMl < item.sizeMl)
-    throw new Error(`${listing.title} has less than ${item.sizeMl}ml left`);
+    throw new SubscriptionError(
+      `${listing.title} has less than ${item.sizeMl}ml left`
+    );
   await prisma.boxItem.update({ where: { id: itemId }, data: { listingId } });
   return item.boxId;
 };
@@ -183,16 +202,17 @@ export const confirmBox = async (boxId: string) =>
         subscription: { include: { invoices: true } },
       },
     });
-    if (!box) throw new Error('Box not found');
+    if (!box) throw new SubscriptionError('Box not found');
     if (box.items.some((i) => !i.listingId))
-      throw new Error('Choose a scent for every slot first');
+      throw new SubscriptionError('Choose a scent for every slot first');
 
     // Claiming the box means two clicks can't take the ml twice
     const claimed = await tx.box.updateMany({
       where: { id: boxId, status: 'proposed' },
       data: { status: 'confirmed', confirmedAt: new Date() },
     });
-    if (claimed.count === 0) throw new Error('This box is already confirmed');
+    if (claimed.count === 0)
+      throw new SubscriptionError('This box is already confirmed');
 
     // The month's price, split across the decants, so revenue adds up
     const invoice = box.subscription.invoices.find(
@@ -210,7 +230,7 @@ export const confirmBox = async (boxId: string) =>
       });
       if (taken.count === 0) {
         const l = await tx.listing.findUnique({ where: { id: listingId } });
-        throw new Error(
+        throw new SubscriptionError(
           `${l?.title ?? 'A bottle'} has less than ${item.sizeMl}ml left`
         );
       }

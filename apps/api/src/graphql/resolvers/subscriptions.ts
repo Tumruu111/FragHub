@@ -9,6 +9,7 @@ import {
   type Plan,
 } from '../../lib/subscriptions';
 import {
+  SubscriptionError,
   confirmBox,
   createMonthInvoices,
   proposeBoxes,
@@ -22,12 +23,13 @@ const checkMonth = (month: string) => {
   return month;
 };
 
-// Service errors are written for the admin to read
+// Service errors are written for the admin to read; anything else is hidden
 const asGraphQLError = async <T>(run: () => Promise<T>) => {
   try {
     return await run();
   } catch (err) {
-    throw new GraphQLError(err instanceof Error ? err.message : String(err));
+    if (err instanceof SubscriptionError) throw new GraphQLError(err.message);
+    throw err;
   }
 };
 

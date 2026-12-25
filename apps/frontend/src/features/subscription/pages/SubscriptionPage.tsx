@@ -35,18 +35,13 @@ const errorMessage = (e: unknown) =>
   (e as { response?: { data?: { message?: string } } })?.response?.data
     ?.message ?? 'Something went wrong. Please try again.';
 
-const Heading = ({ eyebrow, title }: { eyebrow: string; title: string }) => (
-  <div>
-    <p
-      className="text-xs uppercase tracking-[0.4em] mb-2"
-      style={{ color: 'var(--gold)' }}
-    >
-      {eyebrow}
-    </p>
-    <h1 className="font-display text-4xl" style={{ color: 'var(--text)' }}>
-      {title}
-    </h1>
-  </div>
+const Heading = ({ title }: { title: string }) => (
+  <h1
+    className="font-display text-5xl leading-none"
+    style={{ color: 'var(--text)' }}
+  >
+    {title}
+  </h1>
 );
 
 const Panel = ({ children }: { children: ReactNode }) => (
@@ -123,16 +118,13 @@ const SignUp = ({ pay }: { pay: Pay }) => {
 
   return (
     <div className="space-y-8">
-      <Heading eyebrow={t.monthly} title={t.boxTitle} />
-      <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+      <Heading title={t.boxTitle} />
+      <p className="leading-relaxed" style={{ color: 'var(--text-muted)' }}>
         {t.intro}
       </p>
 
       <section className="space-y-3">
-        <p
-          className="text-xs uppercase tracking-[0.3em]"
-          style={{ color: 'var(--text-dim)' }}
-        >
+        <p className="font-display text-2xl" style={{ color: 'var(--text)' }}>
           {t.plan}
         </p>
         <div className="flex flex-col sm:flex-row gap-3" role="radiogroup">
@@ -144,7 +136,7 @@ const SignUp = ({ pay }: { pay: Pay }) => {
             >
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <span
-                  className="font-display text-xl"
+                  className="font-display text-2xl"
                   style={{ color: 'var(--text)' }}
                 >
                   {PLAN_NAMES[p.plan]}
@@ -152,14 +144,14 @@ const SignUp = ({ pay }: { pay: Pay }) => {
                 {!p.open && <Badge label={t.waitlist} variant="gold" />}
               </div>
               <p
-                className="text-xs mt-1"
+                className="text-sm mt-1"
                 style={{ color: 'var(--text-muted)' }}
               >
                 {p.tiers.map((tier) => `1 ${t.tiers[tier]}`).join(' + ')}
               </p>
               <p
-                className="font-display text-lg mt-2"
-                style={{ color: 'var(--gold)' }}
+                className="font-display text-2xl mt-3"
+                style={{ color: 'var(--text)' }}
               >
                 {t.perMonth(p.price.toLocaleString())}
               </p>
@@ -169,10 +161,7 @@ const SignUp = ({ pay }: { pay: Pay }) => {
       </section>
 
       <section className="space-y-3">
-        <p
-          className="text-xs uppercase tracking-[0.3em]"
-          style={{ color: 'var(--text-dim)' }}
-        >
+        <p className="font-display text-2xl" style={{ color: 'var(--text)' }}>
           {t.who}
         </p>
         <div className="flex gap-3" role="radiogroup">
@@ -199,7 +188,7 @@ const SignUp = ({ pay }: { pay: Pay }) => {
       />
 
       {error && (
-        <p className="text-xs" style={{ color: '#f87171' }}>
+        <p className="text-sm" style={{ color: '#f87171' }}>
           {dict.error(error)}
         </p>
       )}
@@ -247,7 +236,7 @@ const Overview = ({
 
   return (
     <div className="space-y-6">
-      <Heading eyebrow={t.your} title={t.title} />
+      <Heading title={t.title} />
 
       <Panel>
         <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -259,7 +248,7 @@ const Overview = ({
           </span>
           {statusBadge(s, t)}
         </div>
-        <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+        <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
           {dict.delivery.to(s.delivery.address, s.delivery.phone)}
         </p>
       </Panel>
@@ -272,10 +261,7 @@ const Overview = ({
 
       {due && s.status !== 'cancelled' && (
         <Panel>
-          <p
-            className="text-xs uppercase tracking-[0.3em]"
-            style={{ color: 'var(--gold)' }}
-          >
+          <p className="font-display text-2xl" style={{ color: 'var(--text)' }}>
             {t.due}
           </p>
           <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -286,7 +272,7 @@ const Overview = ({
               {dict.payment.payShort}
             </Button>
           </div>
-          <p className="text-xs" style={{ color: 'var(--text-dim)' }}>
+          <p className="text-sm" style={{ color: 'var(--text-dim)' }}>
             {t.payBy}
           </p>
         </Panel>
@@ -294,10 +280,7 @@ const Overview = ({
 
       {s.boxes.length > 0 && (
         <section className="space-y-3">
-          <p
-            className="text-xs uppercase tracking-[0.4em]"
-            style={{ color: 'var(--text-dim)' }}
-          >
+          <p className="font-display text-2xl" style={{ color: 'var(--text)' }}>
             {t.boxes}
           </p>
           {s.boxes.map((b) => (
@@ -349,7 +332,7 @@ const Overview = ({
       {s.status !== 'cancelled' &&
         (confirming ? (
           <div className="space-y-3">
-            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
               {t.cancelNote}
             </p>
             <div className="flex gap-3">
@@ -372,7 +355,7 @@ const Overview = ({
           </div>
         ) : (
           <button
-            className="text-xs tracking-widest"
+            className="text-sm"
             style={{ color: 'var(--text-dim)' }}
             onClick={() => setConfirming(true)}
           >
@@ -395,7 +378,7 @@ const BuyBottle = ({
     <button
       type="button"
       onClick={() => addItem(listing)}
-      className="text-xs tracking-widest underline"
+      className="text-sm underline"
       style={{ color: 'var(--gold)' }}
     >
       {t.buyBottle((listing.bottlePrice ?? 0).toLocaleString())}
@@ -441,7 +424,7 @@ export const SubscriptionPage = () => {
         ) : showSignUp ? (
           <>
             {subscription?.status === 'cancelled' && (
-              <p className="text-xs" style={{ color: 'var(--text-dim)' }}>
+              <p className="text-sm" style={{ color: 'var(--text-dim)' }}>
                 {t.isCancelled}
               </p>
             )}
@@ -450,7 +433,7 @@ export const SubscriptionPage = () => {
                 <p className="text-sm" style={{ color: 'var(--gold)' }}>
                   {t.youAreOnWaitlist(PLAN_NAMES[subscription.plan])}
                 </p>
-                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
                   {t.meanwhile}
                 </p>
               </Panel>

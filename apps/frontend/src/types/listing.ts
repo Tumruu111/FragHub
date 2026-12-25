@@ -32,3 +32,9 @@ export const splitPayment = (total: number) => {
 };
 
 export const MAX_BOTTLES_PER_ORDER = 10;
+
+// Fragrance notes as a phrase: ['FRESH', 'SPICY'] → "Fresh, spicy"
+export const notesText = (notes: string[]): string => {
+  const text = notes.join(', ').toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};

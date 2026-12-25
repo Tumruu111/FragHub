@@ -41,19 +41,17 @@ export const en = {
   },
 
   home: {
-    eyebrow: 'Full bottles by pre-order',
-    title1: 'The',
-    title2: 'Collection',
+    title: 'The collection',
     subtitle:
       'Genuine bottles imported to order. Pay half now, half when it lands.',
     explore: 'Explore now',
-    selection: 'Our selection',
     fragrances: 'Fragrances',
-    pieces: 'pieces',
+    pieces: (n: number) => (n === 1 ? '1 bottle' : `${n} bottles`),
+    pages: 'Pages',
     loadFailed: 'Failed to load the collection.',
     empty: 'No fragrances yet',
-    prev: '← Prev',
-    next: 'Next →',
+    prev: 'Previous',
+    next: 'Next',
     genuineTitle: 'Genuine bottles',
     genuineText: 'Imported from authorized sellers',
     halfTitle: 'Pay half now',
@@ -69,11 +67,10 @@ export const en = {
     notFound: 'Fragrance not found',
     backToCollection: '← Back to collection',
     collection: '← Collection',
-    price: 'Price',
     payNow: (deposit: string) =>
       `Pay ${deposit}₮ (50%) now and the rest when it arrives in UB.`,
     notes: 'Fragrance notes',
-    importTime: 'Imported to order · usually 1–2 weeks',
+    importTime: 'Imported to order, usually in 1–2 weeks',
     unavailable: 'Not available to order',
     inCart: (n: number) => `${n} of this bottle already in your cart`,
   },
@@ -124,7 +121,6 @@ export const en = {
   },
 
   orders: {
-    your: 'Your',
     title: 'Orders',
     intro:
       'Full bottles you pre-ordered. Your subscription boxes are on your subscription page.',
@@ -166,7 +162,6 @@ export const en = {
   },
 
   subscription: {
-    monthly: 'Monthly',
     boxTitle: 'The Decant Box',
     intro:
       'Two new 5ml decants every month, chosen for you. Never the same scent twice. Pay each month with QPay; skip a month by simply not paying.',
@@ -189,8 +184,7 @@ export const en = {
     pending: 'Awaiting first payment',
     onWaitlist: 'On the waitlist',
     cancelled: 'Cancelled',
-    your: 'Your',
-    title: 'Subscription',
+    title: 'Your subscription',
     willEmail: (plan: string) => `We'll email you when ${plan} opens.`,
     due: 'Due',
     boxFor: (month: string, amount: string) => `${month} box · ${amount}₮`,

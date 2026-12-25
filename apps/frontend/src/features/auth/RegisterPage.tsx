@@ -89,7 +89,7 @@ export const RegisterPage = () => {
         onChange={set('confirm')}
       />
       {error && (
-        <p className="text-xs" style={{ color: '#f87171' }}>
+        <p className="text-sm" style={{ color: '#f87171' }}>
           {dict.error(error)}
         </p>
       )}

@@ -67,7 +67,7 @@ export const LoginPage = () => {
         onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
       />
       {error && (
-        <p className="text-xs" style={{ color: '#f87171' }}>
+        <p className="text-sm" style={{ color: '#f87171' }}>
           {dict.error(error)}
         </p>
       )}

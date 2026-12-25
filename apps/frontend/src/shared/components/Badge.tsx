@@ -16,7 +16,7 @@ export const Badge: FC<{
   className?: string;
 }> = ({ label, variant = 'default', className = '' }) => (
   <span
-    className={`inline-flex items-center px-2.5 py-0.5 text-xs uppercase tracking-widest ${className}`}
+    className={`inline-flex items-center px-2.5 py-1 text-xs ${className}`}
     style={variants[variant]}
   >
     {label}

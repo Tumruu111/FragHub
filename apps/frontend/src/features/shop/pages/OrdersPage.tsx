@@ -67,12 +67,12 @@ const PreorderCard: FC<{
     >
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <p className="text-xs" style={{ color: 'var(--text-dim)' }}>
+          <p className="text-sm" style={{ color: 'var(--text-dim)' }}>
             {t.placed(shortId(p.id), dict.date(p.createdAt))}
           </p>
           <p
-            className="font-display text-2xl mt-1"
-            style={{ color: 'var(--gold)' }}
+            className="font-display text-3xl mt-1"
+            style={{ color: 'var(--text)' }}
           >
             {p.total.toLocaleString()}₮
           </p>
@@ -99,7 +99,7 @@ const PreorderCard: FC<{
             <span className="flex-1 text-sm" style={{ color: 'var(--text)' }}>
               {item.title}
               <span
-                className="block text-xs"
+                className="block text-sm"
                 style={{ color: 'var(--text-dim)' }}
               >
                 {item.bottleMl}ml {dict.product.fullBottle}
@@ -113,7 +113,7 @@ const PreorderCard: FC<{
       </div>
 
       <div
-        className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-3"
+        className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm pt-3"
         style={{
           borderTop: '1px solid var(--border)',
           color: 'var(--text-muted)',
@@ -156,7 +156,7 @@ const PreorderCard: FC<{
       )}
 
       {open && (
-        <p className="text-xs" style={{ color: 'var(--text-dim)' }}>
+        <p className="text-sm" style={{ color: 'var(--text-dim)' }}>
           {dict.delivery.to(p.delivery.address, p.delivery.phone)}
         </p>
       )}
@@ -193,19 +193,13 @@ export const OrdersPage = () => {
       />
       <div className="mx-auto max-w-2xl px-6 py-16 space-y-10">
         <div>
-          <p
-            className="text-xs uppercase tracking-[0.4em] mb-2"
-            style={{ color: 'var(--gold)' }}
-          >
-            {t.your}
-          </p>
           <h1
-            className="font-display text-4xl"
+            className="font-display text-5xl"
             style={{ color: 'var(--text)' }}
           >
             {t.title}
           </h1>
-          <p className="text-xs mt-2" style={{ color: 'var(--text-dim)' }}>
+          <p className="text-sm mt-2" style={{ color: 'var(--text-dim)' }}>
             {t.intro}
           </p>
         </div>
@@ -230,10 +224,7 @@ export const OrdersPage = () => {
             >
               {t.empty}
             </p>
-            <p
-              className="text-xs tracking-widest"
-              style={{ color: 'var(--text-dim)' }}
-            >
+            <p className="text-sm" style={{ color: 'var(--text-dim)' }}>
               {t.emptyHint}
             </p>
           </div>
@@ -242,8 +233,8 @@ export const OrdersPage = () => {
         {active.length > 0 && (
           <section className="space-y-3">
             <p
-              className="text-xs uppercase tracking-[0.4em]"
-              style={{ color: 'var(--gold)' }}
+              className="font-display text-2xl"
+              style={{ color: 'var(--text)' }}
             >
               {t.inProgress}
             </p>
@@ -255,7 +246,7 @@ export const OrdersPage = () => {
                 paying={paying}
               />
             ))}
-            <p className="text-xs" style={{ color: 'var(--text-dim)' }}>
+            <p className="text-sm" style={{ color: 'var(--text-dim)' }}>
               {t.contactBefore}{' '}
               <a
                 href="mailto:parfumsveritas@gmail.com"
@@ -275,8 +266,8 @@ export const OrdersPage = () => {
         {past.length > 0 && (
           <section className="space-y-3">
             <p
-              className="text-xs uppercase tracking-[0.4em]"
-              style={{ color: 'var(--text-dim)' }}
+              className="font-display text-2xl"
+              style={{ color: 'var(--text)' }}
             >
               {t.history}
             </p>

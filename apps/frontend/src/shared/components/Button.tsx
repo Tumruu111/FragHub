@@ -11,9 +11,9 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const styles: Record<Variant, React.CSSProperties> = {
   gold: {
-    background: 'linear-gradient(135deg, #8a6f2e, #C9A84C, #E8C97A, #C9A84C)',
-    color: '#0a0a0a',
-    fontWeight: 600,
+    background: 'var(--gold)',
+    color: '#14110d',
+    fontWeight: 500,
   },
   outline: {
     background: 'transparent',
@@ -29,9 +29,9 @@ const styles: Record<Variant, React.CSSProperties> = {
 };
 
 const sizes: Record<Size, string> = {
-  sm: 'px-4 py-1.5 text-xs',
-  md: 'px-5 py-2.5 text-xs',
-  lg: 'px-8 py-3.5 text-sm',
+  sm: 'px-4 py-2 text-sm',
+  md: 'px-6 py-3 text-sm',
+  lg: 'px-9 py-4 text-base',
 };
 
 export const Button: FC<ButtonProps> = ({
@@ -46,7 +46,7 @@ export const Button: FC<ButtonProps> = ({
 }) => (
   <button
     disabled={disabled || loading}
-    className={`inline-flex items-center justify-center gap-2 uppercase tracking-widest transition-opacity disabled:opacity-40 disabled:cursor-not-allowed ${sizes[size]} ${className}`}
+    className={`inline-flex items-center justify-center gap-2 transition enabled:hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed ${sizes[size]} ${className}`}
     style={{ ...styles[variant], ...style }}
     {...props}
   >

@@ -76,7 +76,7 @@ export const ResetPasswordPage = () => {
             onChange={(e) => setConfirm(e.target.value)}
           />
           {error && (
-            <p role="alert" className="text-xs" style={{ color: '#f87171' }}>
+            <p role="alert" className="text-sm" style={{ color: '#f87171' }}>
               {dict.error(error)}
             </p>
           )}

@@ -6,7 +6,7 @@ import { useT } from '../../../shared/i18n';
 import { Layout } from '../../../shared/components/Layout';
 import { Button } from '../../../shared/components/Button';
 import { QuantityStepper } from '../../../shared/components/QuantityStepper';
-import { splitPayment } from '../../../types/listing';
+import { notesText, splitPayment } from '../../../types/listing';
 
 export const ProductPage = () => {
   const { id = '' } = useParams<{ id: string }>();
@@ -67,102 +67,65 @@ export const ProductPage = () => {
 
   return (
     <Layout>
-      <div className="mx-auto max-w-6xl px-6 py-16 grid gap-12 md:grid-cols-[1fr,1fr]">
-        <div
-          className="fade-up relative overflow-hidden"
-          style={{
-            background: 'var(--bg-card)',
-            border: '1px solid var(--border)',
-          }}
-        >
+      <div className="mx-auto max-w-6xl px-5 py-10 md:py-16 grid gap-10 md:gap-16 md:grid-cols-2">
+        <div style={{ background: 'var(--bg-card)' }}>
           <img
             src={listing.picture}
             alt={listing.title}
             className="w-full h-full object-cover"
-            style={{ aspectRatio: '3/4' }}
+            style={{ aspectRatio: '4/5' }}
           />
         </div>
 
-        <div className="fade-up-delay-1 space-y-8 flex flex-col justify-center">
+        <div className="space-y-8 flex flex-col justify-center">
           <div>
             <button
               onClick={() => navigate('/')}
-              className="text-xs uppercase tracking-widest mb-6 block transition-colors"
-              style={{ color: 'var(--text-dim)' }}
+              className="text-sm mb-6 block transition-colors"
+              style={{ color: 'var(--text-muted)' }}
               onMouseEnter={(e) =>
                 (e.currentTarget.style.color = 'var(--gold)')
               }
               onMouseLeave={(e) =>
-                (e.currentTarget.style.color = 'var(--text-dim)')
+                (e.currentTarget.style.color = 'var(--text-muted)')
               }
             >
               {t.collection}
             </button>
 
             <h1
-              className="font-display text-4xl md:text-5xl font-light leading-tight"
+              className="font-display text-5xl md:text-6xl leading-none"
               style={{ color: 'var(--text)' }}
             >
               {listing.title}
             </h1>
-            <p
-              className="mt-2 text-xs uppercase tracking-[0.4em]"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              {listing.bottleMl}ml · {t.fullBottle}
+            <p className="mt-4" style={{ color: 'var(--text-muted)' }}>
+              {listing.bottleMl}ml {t.fullBottle}
             </p>
           </div>
 
-          <div className="h-px" style={{ background: 'var(--border)' }} />
-
           <div>
             <p
-              className="text-xs uppercase tracking-[0.3em] mb-1"
-              style={{ color: 'var(--text-dim)' }}
-            >
-              {t.price}
-            </p>
-            <p
               className="font-display text-4xl"
-              style={{ color: 'var(--gold)' }}
+              style={{ color: 'var(--text)' }}
             >
               {(price ?? 0).toLocaleString()}₮
             </p>
-            <p className="text-xs mt-2" style={{ color: 'var(--text-muted)' }}>
+            <p className="mt-2" style={{ color: 'var(--text-muted)' }}>
               {t.payNow(deposit.toLocaleString())}
             </p>
           </div>
 
           {listing.vibe?.length > 0 && (
             <div>
-              <p
-                className="text-xs uppercase tracking-[0.3em] mb-3"
-                style={{ color: 'var(--text-dim)' }}
-              >
+              <p className="text-sm mb-1" style={{ color: 'var(--text-dim)' }}>
                 {t.notes}
               </p>
-              <div className="flex flex-wrap gap-2">
-                {listing.vibe.map((note) => (
-                  <span
-                    key={note}
-                    className="px-3 py-1 text-xs uppercase tracking-widest"
-                    style={{
-                      color: 'var(--gold)',
-                      background: 'rgba(201,168,76,0.06)',
-                      border: '1px solid rgba(201,168,76,0.2)',
-                    }}
-                  >
-                    {note.toUpperCase()}
-                  </span>
-                ))}
-              </div>
+              <p className="font-display text-2xl">{notesText(listing.vibe)}</p>
             </div>
           )}
 
-          <p
-            className="text-xs uppercase tracking-widest"
-            style={{ color: 'var(--text-dim)' }}
-          >
+          <p className="text-sm" style={{ color: 'var(--text-dim)' }}>
             {t.importTime}
           </p>
 
@@ -174,10 +137,7 @@ export const ProductPage = () => {
           ) : (
             <div className="space-y-3">
               {inCartCount > 0 && (
-                <p
-                  className="text-xs uppercase tracking-widest"
-                  style={{ color: 'var(--text-dim)' }}
-                >
+                <p className="text-sm" style={{ color: 'var(--text-dim)' }}>
                   {t.inCart(inCartCount)}
                 </p>
               )}

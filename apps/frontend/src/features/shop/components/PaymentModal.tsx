@@ -20,16 +20,8 @@ export const PaymentModal = ({ status, payment, error, onCancel }: Props) => {
 
       <div className="qpay-wrap">
         <div className="qpay-modal">
-          <span className="qpay-corner tl" />
-          <span className="qpay-corner tr" />
-          <span className="qpay-corner bl" />
-          <span className="qpay-corner br" />
-
           <div className="qpay-header">
-            <div className="qpay-header-title">
-              {t.title}
-              <span className="qpay-header-rule" />
-            </div>
+            <div className="qpay-header-title">{t.title}</div>
             <button
               className="qpay-close"
               onClick={onCancel}
@@ -50,11 +42,7 @@ export const PaymentModal = ({ status, payment, error, onCancel }: Props) => {
             {status === 'pending' && payment && (
               <>
                 <div className="qpay-amount-block">
-                  <div className="qpay-amount-eyebrow">
-                    <span className="eyebrow-line" />
-                    <span className="eyebrow-text">{t.scan}</span>
-                    <span className="eyebrow-line" />
-                  </div>
+                  <p className="qpay-status-text">{t.scan}</p>
                   <p className="qpay-amount">
                     {payment.amount.toLocaleString()}₮
                   </p>

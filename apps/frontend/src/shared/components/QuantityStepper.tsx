@@ -18,10 +18,10 @@ export const QuantityStepper = ({
   size = 'md',
 }: QuantityStepperProps) => {
   const t = useT().cart;
-  const box = size === 'sm' ? '1.75rem' : '2.5rem';
+  const box = size === 'sm' ? '2rem' : '2.75rem';
   const button = (disabled: boolean): CSSProperties => ({
     width: box,
-    height: box,
+    height: size === 'sm' ? box : '3.5rem',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -56,7 +56,7 @@ export const QuantityStepper = ({
         style={{
           minWidth: box,
           textAlign: 'center',
-          fontSize: size === 'sm' ? '0.7rem' : '0.85rem',
+          fontSize: size === 'sm' ? '0.875rem' : '1rem',
           color: 'var(--text)',
         }}
       >

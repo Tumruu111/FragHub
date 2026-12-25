@@ -63,7 +63,7 @@ export const DeliveryForm = ({
 
   return (
     <form id={id} onSubmit={submit} className="flex flex-col gap-5 pt-4">
-      <p className="drawer-empty-text tracking-[0.2em]">{t.title}</p>
+      <p className="font-display text-2xl">{t.title}</p>
       <Input
         label={t.phone}
         type="tel"
@@ -77,7 +77,7 @@ export const DeliveryForm = ({
       <div className="flex flex-col gap-1.5">
         <label
           htmlFor={`${id}-address`}
-          className="text-xs uppercase tracking-[0.2em]"
+          className="text-sm"
           style={{ color: 'var(--text-muted)' }}
         >
           {t.address}
@@ -97,7 +97,7 @@ export const DeliveryForm = ({
           }}
         />
         {errors.address && (
-          <p className="text-xs" style={{ color: '#f87171' }}>
+          <p className="text-sm" style={{ color: '#f87171' }}>
             {dict.error(errors.address)}
           </p>
         )}

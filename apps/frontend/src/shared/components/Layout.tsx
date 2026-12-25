@@ -1,7 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FC } from 'react';
 import type { ReactNode } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useNavigationType,
+} from 'react-router-dom';
 import { ShoppingBag, User, Menu, X } from 'lucide-react';
 import { isAuthenticated, clearToken, getToken } from '../auth/token';
 import { api } from '../api';
@@ -19,6 +24,13 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
   const authed = isAuthenticated();
   const t = useT().layout;
   const [menuOpen, setMenuOpen] = useState(false);
+  const navigationType = useNavigationType();
+
+  // Following a link starts at the top; going back keeps your place
+  useEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo(0, 0);
+  }, [location.pathname, navigationType]);
+
   const { itemCount, openCart } = useCart();
 
   const handleAuth = async () => {
@@ -58,17 +70,15 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
                 key={path}
                 to={path}
                 className="nav-link"
+                aria-current={location.pathname === path ? 'page' : undefined}
                 style={{
                   color:
                     location.pathname === path
-                      ? 'var(--gold)'
+                      ? 'var(--text)'
                       : 'var(--text-muted)',
                 }}
               >
                 {label}
-                {location.pathname === path && (
-                  <div className="nav-active-dot" />
-                )}
               </Link>
             ))}
           </nav>
@@ -94,10 +104,10 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
                     right: '-6px',
                     background: 'var(--gold)',
                     color: '#0a0a0a',
-                    fontSize: '0.5rem',
-                    fontWeight: 700,
-                    width: '15px',
-                    height: '15px',
+                    fontSize: '0.7rem',
+                    fontWeight: 600,
+                    width: '17px',
+                    height: '17px',
                     borderRadius: '50%',
                     display: 'flex',
                     alignItems: 'center',
@@ -152,16 +162,6 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
               <br />
               {t.tagline2}
             </p>
-            <div className="footer-ornament">
-              <div className="footer-line" />
-              <svg width="8" height="8" viewBox="0 0 10 10">
-                <path
-                  d="M5 0L6 4L10 5L6 6L5 10L4 6L0 5L4 4Z"
-                  fill="var(--gold-dim)"
-                />
-              </svg>
-              <div className="footer-line" />
-            </div>
           </div>
 
           <div className="footer-col">
@@ -222,14 +222,7 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
                 </svg>
                 9902 8893
               </a>
-              <span
-                className="footer-contact-item"
-                style={{
-                  color: 'var(--text-dim)',
-                  fontSize: '0.75rem',
-                  letterSpacing: '0.1em',
-                }}
-              >
+              <span className="footer-contact-item">
                 <svg
                   width="13"
                   height="13"
@@ -239,11 +232,6 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
                   strokeWidth="1.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  style={{
-                    display: 'inline',
-                    marginRight: '8px',
-                    verticalAlign: 'middle',
-                  }}
                 >
                   <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                   <circle cx="12" cy="10" r="3" />
@@ -255,7 +243,7 @@ export const Layout: FC<LayoutProps> = ({ children }) => {
         </div>
 
         <div className="footer-bottom">
-          <p className="footer-copy">© 2026 Veritas Parfums · {t.copyright}</p>
+          <p className="footer-copy">© 2026 Veritas Parfums. {t.copyright}</p>
         </div>
       </footer>
     </div>

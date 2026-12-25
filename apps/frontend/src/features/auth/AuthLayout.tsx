@@ -16,13 +16,6 @@ export const AuthLayout = ({
     className="min-h-screen flex items-center justify-center px-4"
     style={{ background: 'var(--bg)' }}
   >
-    <div
-      className="absolute inset-0 opacity-5 pointer-events-none"
-      style={{
-        backgroundImage:
-          'repeating-linear-gradient(0deg, var(--gold) 0px, var(--gold) 1px, transparent 1px, transparent 80px), repeating-linear-gradient(90deg, var(--gold) 0px, var(--gold) 1px, transparent 1px, transparent 80px)',
-      }}
-    />
     <div className="absolute top-5 right-5 z-10">
       <LanguageSwitch />
     </div>
@@ -30,17 +23,12 @@ export const AuthLayout = ({
       <div className="text-center space-y-3">
         <Link
           to="/"
-          className="font-display text-3xl tracking-[0.3em]"
+          className="font-display text-2xl font-medium tracking-[0.22em]"
           style={{ color: 'var(--gold)' }}
         >
           VERITAS PARFUMS
         </Link>
-        <p
-          className="text-xs uppercase tracking-[0.3em]"
-          style={{ color: 'var(--text-dim)' }}
-        >
-          {title}
-        </p>
+        <h1 className="font-display text-4xl leading-tight">{title}</h1>
       </div>
       <div
         className="p-8 space-y-5"
@@ -53,8 +41,8 @@ export const AuthLayout = ({
       </div>
       {footer && (
         <p
-          className="text-center text-xs uppercase tracking-widest"
-          style={{ color: 'var(--text-dim)' }}
+          className="text-center text-sm"
+          style={{ color: 'var(--text-muted)' }}
         >
           {footer}
         </p>

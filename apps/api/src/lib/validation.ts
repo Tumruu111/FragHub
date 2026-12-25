@@ -10,9 +10,16 @@ const name = z
   .trim()
   .min(2, { error: 'Name must be at least 2 characters' })
   .max(100, { error: 'Name is too long' });
+// Saved in lower case, so Bat@x.mn and bat@x.mn are one account
 const email = z
-  .email({ error: 'Invalid email address' })
-  .max(254, { error: 'Email is too long' });
+  .string({ error: 'Invalid email address' })
+  .trim()
+  .toLowerCase()
+  .pipe(
+    z
+      .email({ error: 'Invalid email address' })
+      .max(254, { error: 'Email is too long' })
+  );
 const password = z
   .string({ error: 'Password is required' })
   .min(8, { error: 'Password must be at least 8 characters' })
@@ -33,17 +40,30 @@ export const languageSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  email: z.string({ error: 'Email is required' }).min(1, {
-    error: 'Email and password are required',
-  }),
+  email: z
+    .string({ error: 'Email is required' })
+    .trim()
+    .toLowerCase()
+    .min(1, { error: 'Email and password are required' }),
   password: z.string({ error: 'Password is required' }).min(1, {
     error: 'Email and password are required',
   }),
   lang: optionalLang,
 });
 
+export const forgotPasswordSchema = z.object({ email });
+
+export const resetPasswordSchema = z.object({
+  token: z
+    .string({ error: 'This link is no longer valid. Ask for a new one.' })
+    .max(100, { error: 'This link is no longer valid. Ask for a new one.' }),
+  password,
+});
+
+// Passwords change only through an emailed link, so a stolen login can't be
+// used to take the account over
 export const userUpdateSchema = z
-  .object({ name, email, password })
+  .object({ name })
   .partial()
   .refine((u) => Object.values(u).some((v) => v !== undefined), {
     error: 'No fields to update',

@@ -19,6 +19,8 @@ import { runSubscriptionCalendar } from './modules/subscriptions/service';
 
 const app = express();
 
+app.set('trust proxy', config.trustProxy);
+
 app.use(helmet());
 
 app.use(

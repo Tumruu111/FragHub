@@ -14,19 +14,36 @@ const allowedOrigins = (): string[] => {
   throw new Error('ALLOWED_ORIGIN must be set in production');
 };
 
+// Secrets anyone could guess would let them log in as the admin. In production
+// refuse to start with one that is short or still the .env.example text.
+const checkedSecret = (name: string, required: boolean): string => {
+  const value = process.env[name] ?? '';
+  if (isDev || (!value && !required)) return value;
+  if (value.length < 32 || value.startsWith('generate with'))
+    throw new Error(
+      `${name} must be a random value of at least 32 characters in production`
+    );
+  return value;
+};
+
 export const config = {
   port: process.env.PORT || 3333,
   nodeEnv: process.env.NODE_ENV || 'development',
   isDev,
+
+  // How many proxies sit in front of the API, so that login limits count each
+  // visitor and not the proxy. deploy/ puts one there: Caddy.
+  trustProxy: Number(process.env.TRUST_PROXY ?? (isDev ? 0 : 1)),
 
   db: {
     url: process.env.DATABASE_URL!,
   },
 
   auth: {
-    jwtSecret: process.env.JWT_SECRET!,
+    jwtSecret: checkedSecret('JWT_SECRET', true),
     jwtExpiresIn: '7d',
-    adminSecretKey: process.env.ADMIN_SECRET_KEY!,
+    // Only needed while creating an admin; without it nobody can
+    adminSecretKey: checkedSecret('ADMIN_SECRET_KEY', false),
     bcryptRounds: 10,
   },
 

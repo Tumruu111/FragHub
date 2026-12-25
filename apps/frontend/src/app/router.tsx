@@ -6,6 +6,8 @@ import { ProductPage } from '../features/shop/pages/ProductPage';
 import { OrdersPage } from '../features/shop/pages/OrdersPage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
+import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage';
+import { ResetPasswordPage } from '../features/auth/ResetPasswordPage';
 import { SubscriptionPage } from '../features/subscription/pages/SubscriptionPage';
 import { RequireAdmin } from '../features/admin/components/RequireAdmin';
 
@@ -58,6 +60,8 @@ export default function AppRouter() {
         <Route path="/cart" element={<Navigate to="/orders" replace />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/subscription" element={<SubscriptionPage />} />
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route

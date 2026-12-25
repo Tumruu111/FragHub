@@ -3,14 +3,17 @@ import { prisma } from '../../lib/prisma';
 import { logger } from '../../lib/logger';
 import { config } from '../../config';
 import { blacklistToken } from '../../lib/tokenBlacklist';
-import { getUserFromRequest } from '../../lib/auth';
+import { getUserFromRequest, signToken } from '../../lib/auth';
+import { requestPasswordReset, resetPassword } from '../../lib/passwordReset';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { Role } from '../../../generated/prisma/enums';
 import {
+  forgotPasswordSchema,
   languageSchema,
   loginSchema,
   registerSchema,
+  resetPasswordSchema,
   validate,
 } from '../../lib/validation';
 
@@ -51,11 +54,7 @@ export const userLogin = async (req: Request, res: Response) => {
     const match = await bcrypt.compare(password, user.password);
     if (!match) return res.status(401).json({ message: 'Invalid credentials' });
 
-    const token = jwt.sign(
-      { id: user.id, role: user.role },
-      config.auth.jwtSecret,
-      { expiresIn: config.auth.jwtExpiresIn }
-    );
+    const token = signToken(user);
 
     // Sent only when this browser has a language the customer chose. Without
     // one, the browser takes on the account's language instead.
@@ -76,6 +75,36 @@ export const userLogin = async (req: Request, res: Response) => {
     });
   } catch (err) {
     logger.error('userLogin failed', err);
+    return res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+// POST /api/auth/forgot-password
+// Body: { email }. Answers the same, and as fast, whether or not there is such
+// an account, so it can't be used to find out who shops here.
+export const forgotPassword = (req: Request, res: Response) => {
+  const body = validate(forgotPasswordSchema, req.body);
+  if (!body.ok) return res.status(400).json({ message: body.error });
+  requestPasswordReset(body.data.email).catch((err) =>
+    logger.error('forgotPassword failed', err)
+  );
+  return res.json({ ok: true });
+};
+
+// POST /api/auth/reset-password
+// Body: { token, password }. The token comes from the emailed link.
+export const choosePassword = async (req: Request, res: Response) => {
+  try {
+    const body = validate(resetPasswordSchema, req.body);
+    if (!body.ok) return res.status(400).json({ message: body.error });
+    if (!(await resetPassword(body.data.token, body.data.password)))
+      return res.status(400).json({
+        message: 'This link is no longer valid. Ask for a new one.',
+      });
+    logger.info('Password reset');
+    return res.json({ ok: true });
+  } catch (err) {
+    logger.error('choosePassword failed', err);
     return res.status(500).json({ message: 'Internal server error' });
   }
 };

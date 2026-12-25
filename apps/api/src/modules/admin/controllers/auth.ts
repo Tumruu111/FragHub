@@ -1,4 +1,6 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { blacklistToken } from '../../../lib/tokenBlacklist';
+import { signToken } from '../../../lib/auth';
 import type { Request, Response } from 'express';
 import { prisma } from '../../../lib/prisma';
 import { logger } from '../../../lib/logger';
@@ -7,6 +9,12 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { Role } from '../../../../generated/prisma/enums';
 import { loginSchema, registerSchema, validate } from '../../../lib/validation';
+
+// Compares without giving away, by how long it takes, how much was right
+const sameSecret = (a: string, b: string) => {
+  const digest = (s: string) => createHash('sha256').update(s).digest();
+  return timingSafeEqual(digest(a), digest(b));
+};
 
 export const adminLogin = async (req: Request, res: Response) => {
   try {
@@ -18,11 +26,7 @@ export const adminLogin = async (req: Request, res: Response) => {
       return res.status(401).json({ message: 'Invalid credentials' });
     const match = await bcrypt.compare(password, admin.password);
     if (!match) return res.status(401).json({ message: 'Invalid credentials' });
-    const token = jwt.sign(
-      { id: admin.id, role: admin.role },
-      config.auth.jwtSecret,
-      { expiresIn: config.auth.jwtExpiresIn }
-    );
+    const token = signToken(admin);
     logger.info('Admin login', { adminId: admin.id });
     return res.json({ message: 'Logged in successfully', token });
   } catch (err) {
@@ -36,7 +40,8 @@ export const adminRegister = async (req: Request, res: Response) => {
     const { secret } = req.body ?? {};
     if (typeof secret !== 'string' || !secret)
       return res.status(400).json({ message: 'All fields are required' });
-    if (!config.auth.adminSecretKey || secret !== config.auth.adminSecretKey)
+    const { adminSecretKey } = config.auth;
+    if (!adminSecretKey || !sameSecret(secret, adminSecretKey))
       return res.status(403).json({ message: 'Invalid secret key' });
     const body = validate(registerSchema, req.body);
     if (!body.ok) return res.status(400).json({ message: body.error });

@@ -9,10 +9,9 @@ type User {
   updatedAt: DateTime!
 }
 
+# A password changes through POST /api/auth/forgot-password
 input UpdateUserInput {
   name: String
-  email: String
-  password: String
 }
 
 extend type Query {

@@ -75,6 +75,15 @@ const en = {
     skip: 'Skipping this month? Do nothing: no box is sent and nothing is charged.',
     cancel: 'You can cancel any time from your subscription page.',
   }),
+
+  passwordReset: (minutes: number) => ({
+    subject: 'Choose a new password — Veritas Parfums',
+    heading: 'Choose a new password',
+    body: `Use the button below to choose a new password. It works once, for ${minutes} minutes.`,
+    action: 'CHOOSE A NEW PASSWORD',
+    ignore:
+      "Didn't ask for this? Ignore this email and your password stays the same.",
+  }),
 };
 
 export type EmailTexts = typeof en;
@@ -122,6 +131,15 @@ const mn: EmailTexts = {
     action: 'QPAY-ЭЭР ТӨЛӨХ',
     skip: 'Энэ сард авахгүй юу? Юу ч хийх шаардлагагүй: хайрцаг илгээхгүй, төлбөр авахгүй.',
     cancel: 'Та хүссэн үедээ «Сарын хайрцаг» хуудаснаас цуцлах боломжтой.',
+  }),
+
+  passwordReset: (minutes) => ({
+    subject: 'Шинэ нууц үг тохируулах — Veritas Parfums',
+    heading: 'Шинэ нууц үг тохируулах',
+    body: `Доорх товчийг дарж шинэ нууц үгээ тохируулна уу. Холбоос ${minutes} минутын дотор нэг удаа ажиллана.`,
+    action: 'НУУЦ ҮГ ТОХИРУУЛАХ',
+    ignore:
+      'Та хүсэлт илгээгээгүй бол энэ и-мэйлийг үл тоомсорлоорой. Нууц үг тань хэвээр үлдэнэ.',
   }),
 };
 

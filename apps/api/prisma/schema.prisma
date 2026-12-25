@@ -16,7 +16,10 @@ model User {
   role      Role    @default(User)
   // The language to email them in
   lang      Language @default(mn)
+  // Goes up when the password changes, which ends every earlier login
+  tokenVersion Int   @default(0)
 
+  passwordResets PasswordReset[]
   orders    Order[]
   preorders Preorder[]
   subscription Subscription?
@@ -288,6 +291,20 @@ model PreorderPayment {
   updatedAt     DateTime            @updatedAt
 
   @@unique([preorderId, kind])
+}
+
+// An emailed "choose a new password" link. Only a hash of its token is kept,
+// so reading the database doesn't let anyone use one.
+model PasswordReset {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model TokenBlacklist {

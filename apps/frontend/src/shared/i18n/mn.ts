@@ -72,6 +72,9 @@ const ERRORS: Record<string, string> = {
   'Failed to subscribe': 'Захиалж чадсангүй',
   'This month is already paid': 'Энэ сарын төлбөр төлөгдсөн байна',
   'This subscription is cancelled': 'Энэ захиалга цуцлагдсан байна',
+  'This link is no longer valid. Ask for a new one.':
+    'Холбоос хүчингүй болсон байна. Шинээр авна уу.',
+  'Something went wrong.': 'Алдаа гарлаа. Дахин оролдоно уу.',
   'Too many login attempts. Please try again in 15 minutes.':
     'Хэт олон удаа оролдлоо. 15 минутын дараа дахин оролдоно уу.',
   'Too many requests. Please slow down.':
@@ -283,6 +286,19 @@ export const mn: Dict = {
     noAccount: 'Бүртгэлгүй юу?',
     createOne: 'Бүртгүүлэх',
     haveAccount: 'Бүртгэлтэй юу?',
+    forgot: 'Нууц үгээ мартсан уу?',
+    forgotTitle: 'Нууц үг сэргээх',
+    forgotHelp:
+      'Бүртгэлтэй и-мэйлээ оруулбал шинэ нууц үг тохируулах холбоос илгээнэ.',
+    sendLink: 'Холбоос илгээх',
+    resetSent: (email) =>
+      `${email} хаяг бүртгэлтэй бол холбоос илгээгдлээ. Холбоос нэг цаг ажиллана. Спам хавтсаа бас шалгаарай.`,
+    backToSignIn: 'Нэвтрэх хуудас руу буцах',
+    resetTitle: 'Шинэ нууц үг тохируулах',
+    newPassword: 'Шинэ нууц үг',
+    savePassword: 'Нууц үг хадгалах',
+    resetDone: 'Шинэ нууц үг хадгалагдлаа. Одоо шинэ нууц үгээрээ нэвтэрнэ үү.',
+    newLink: 'Шинэ холбоос авах',
   },
 
   error: (message) => {

@@ -224,6 +224,19 @@ export const en = {
     noAccount: 'No account?',
     createOne: 'Create one',
     haveAccount: 'Have an account?',
+    forgot: 'Forgot your password?',
+    forgotTitle: 'Reset your password',
+    forgotHelp:
+      "Enter your account's email and we'll send you a link to choose a new password.",
+    sendLink: 'Send the link',
+    resetSent: (email: string) =>
+      `If ${email} has an account, a link is on its way. It works for an hour. Check your spam folder too.`,
+    backToSignIn: 'Back to sign in',
+    resetTitle: 'Choose a new password',
+    newPassword: 'New password',
+    savePassword: 'Save password',
+    resetDone: 'Your new password is saved. Sign in with it to carry on.',
+    newLink: 'Get a new link',
   },
 
   // The server and the forms word their errors in English already
